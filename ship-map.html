@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FriiWorld Starship — Ship Map & Systems Plan</title>
+<style>
+:root{--bg:#070b1a;--panel:#0d1430;--panel2:#101a3f;--ice:#eff4ff;--cyan:#24d3ff;--green:#00ff00;--indigo:#6f7cff;--purple:#8c52ff;--muted:#9fb3d9;--gold:#f5c542;--red:#ff5470}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ice);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:28px 18px 10px;max-width:1180px;margin:auto}
+h1{margin:0;font-size:clamp(28px,6vw,52px);letter-spacing:.5px}h1 span{color:var(--green)}
+.sub{color:var(--muted);max-width:900px}
+main{max-width:1180px;margin:auto;padding:10px 18px 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid #22306b;border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--cyan)}.stat small{color:var(--muted)}
+section{background:var(--panel);border:1px solid #22306b;border-radius:18px;padding:18px;margin:16px 0}
+h2{margin:0 0 6px;font-size:24px}h3{color:var(--cyan);margin:18px 0 6px}
+.note{color:var(--muted)} .warn{border-left:4px solid var(--gold);padding:8px 12px;background:#1a1633;border-radius:8px}
+svg{width:100%;height:auto;background:#05070f;border-radius:14px;border:1px solid #22306b}
+.room{cursor:pointer;stroke:#24d3ff;stroke-width:2}.room:hover,.room.sel{stroke:var(--green);stroke-width:4}
+.camdot{cursor:pointer;fill:var(--gold);stroke:#000;stroke-width:1}.camdot:hover{fill:var(--green)}
+.lbl{fill:var(--ice);font:600 15px system-ui;pointer-events:none}.small{fill:var(--muted);font:12px system-ui;pointer-events:none}
+#detail{background:var(--panel2);border:1px solid var(--cyan);border-radius:14px;padding:14px;margin-top:12px;min-height:86px}
+#detail b{color:var(--green);font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #22306b;text-align:left;vertical-align:top}
+th{color:var(--cyan)}tr[data-cam]{cursor:pointer}tr[data-cam]:hover{background:#14204d}
+.scroll{overflow-x:auto}.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#14204d;color:var(--cyan);font-size:12px;margin:2px}
+.no{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel2);border:1px solid #22306b;border-radius:14px;padding:14px}.card b{color:var(--cyan)}
+button{background:#14204d;color:var(--ice);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;min-height:48px}
+button:hover{border-color:var(--green)}
+/* director mock */
+#dirGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{aspect-ratio:16/9;border:2px solid #22306b;border-radius:10px;background:linear-gradient(160deg,#101a3f,#05070f);display:flex;flex-direction:column;justify-content:space-between;padding:8px;cursor:pointer}
+.tile:hover{border-color:var(--green)}.tile .rec{color:var(--red);font-size:12px;font-weight:700}
+#dirFocus{display:none;aspect-ratio:16/9;border:2px solid var(--green);border-radius:12px;background:linear-gradient(160deg,#14204d,#05070f);padding:16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow .step{background:var(--panel2);border:1px solid var(--cyan);border-radius:12px;padding:10px 12px}
+.flow .arr{color:var(--green);font-weight:900}
+footer{color:var(--muted);text-align:center;padding:20px}
+</style></head><body>
+<header>
+<h1>FRIIWORLD <span>STARSHIP</span> — SHIP MAP</h1>
+<p class="sub">The whole ship on one page: every deck, room, camera and system mapped in coordinates before we build another wall. Arena seated amidships inside GPT's hull. Tap any room or gold camera dot. <b>Planning map — the live arena build is untouched.</b></p>
+<div class="stats">
+<div class="stat"><b>1,740 ft</b><small>ship length, bow → engines</small></div>
+<div class="stat"><b>1,224 ft</b><small>wingspan</small></div>
+<div class="stat"><b>440 × 960 ft</b><small>arena footprint amidships</small></div>
+<div class="stat"><b>368 × 207 ft</b><small>mega screen, bottom +28 ft</small></div>
+<div class="stat"><b>24</b><small>planned cameras</small></div>
+<div class="stat"><b class="no">0</b><small>cameras in bathrooms. Ever.</small></div>
+</div>
+<p class="warn"><b>Coordinate law:</b> feet, origin at arena floor centre. +Z = toward bow/entrance, −Z = engines, +X = starboard, +Y = up. Current hull bounds in build: x[−612,612] y[−163,139] z[−680,1060]. Interior VIP/penthouse decks stack above the hull rim in the current build — reconciling deck heights with GPT's A03 hull is Gate 1 before new rooms are built. Room coordinates below are the fitted planning grid; verify in-engine before construction.</p>
+</header>
+<main>
+
+<section><h2>🗺️ Top view — tap a room or camera</h2>
+<p class="note">Bow at top (+Z). Gold dots = cameras. Dome/arena amidships, bridge ahead, engines astern, wings either side.</p>
+<svg viewBox="0 0 900 1150" role="img" aria-label="Ship top view plan">
+<!-- wings -->
+<polygon points="450,430 40,760 40,830 450,700" fill="#0d1430" stroke="#6f7cff" stroke-width="2"/>
+<polygon points="450,430 860,760 860,830 450,700" fill="#0d1430" stroke="#6f7cff" stroke-width="2"/>
+<text x="120" y="720" class="lbl">PORT WING</text><text x="700" y="720" class="lbl">STARBOARD WING</text>
+<!-- hull -->
+<polygon points="450,30 560,220 590,520 560,900 520,1040 380,1040 340,900 310,520 340,220" fill="#101a3f" stroke="#24d3ff" stroke-width="3"/>
+<!-- bridge -->
+<rect class="room" data-room="bridge" x="370" y="70" width="160" height="120" rx="18" fill="#142a6b"/>
+<text x="450" y="125" text-anchor="middle" class="lbl">BRIDGE</text><text x="450" y="148" text-anchor="middle" class="small">console lives here</text>
+<!-- gangway -->
+<rect class="room" data-room="gangway" x="420" y="195" width="60" height="95" fill="#0a3d2e"/>
+<text x="450" y="245" text-anchor="middle" class="small">GANGWAY</text>
+<!-- arena -->
+<rect class="room" data-room="arena" x="330" y="300" width="240" height="430" rx="26" fill="#0a2a4d"/>
+<ellipse cx="450" cy="515" rx="95" ry="180" fill="none" stroke="#00ff00" stroke-width="3"/>
+<text x="450" y="500" text-anchor="middle" class="lbl">ARENA BOWL</text>
+<text x="450" y="525" text-anchor="middle" class="small">dome through hull top</text>
+<text x="450" y="548" text-anchor="middle" class="small">mega screen −Z end</text>
+<!-- lobby -->
+<rect class="room" data-room="lobby" x="345" y="300" width="210" height="46" fill="#3d2a6b"/>
+<text x="450" y="328" text-anchor="middle" class="lbl">GRAND LOBBY</text>
+<!-- host rooms -->
+<rect class="room" data-room="coffee" x="120" y="560" width="170" height="105" rx="14" fill="#4d2a0a"/>
+<text x="205" y="605" text-anchor="middle" class="lbl">COFFEE &amp;</text><text x="205" y="628" text-anchor="middle" class="lbl">CRYPTO</text>
+<rect class="room" data-room="fiesta" x="610" y="560" width="170" height="105" rx="14" fill="#4d0a2e"/>
+<text x="695" y="605" text-anchor="middle" class="lbl">FRIDAY FIESTA</text><text x="695" y="628" text-anchor="middle" class="small">murder mystery</text>
+<!-- brig -->
+<rect class="room" data-room="brig" x="150" y="700" width="140" height="90" rx="12" fill="#3d3d3d"/>
+<text x="220" y="740" text-anchor="middle" class="lbl">⛓️ BRIG</text><text x="220" y="762" text-anchor="middle" class="small">TV through bars</text>
+<!-- giveaway -->
+<rect class="room" data-room="booth" x="610" y="700" width="140" height="90" rx="12" fill="#0a4d3d"/>
+<text x="680" y="740" text-anchor="middle" class="lbl">GIVEAWAY</text><text x="680" y="762" text-anchor="middle" class="small">booth</text>
+<!-- engines -->
+<rect class="room" data-room="engines" x="355" y="950" width="80" height="80" rx="30" fill="#142a6b"/>
+<rect class="room" data-room="engines" x="465" y="950" width="80" height="80" rx="30" fill="#142a6b"/>
+<text x="450" y="925" text-anchor="middle" class="lbl">TWIN ENGINES</text>
+<text x="450" y="1085" text-anchor="middle" class="small">−Z stern · Earth/Moon orbit outside, never colliding · 🚀 Space / 🕊 Fly views exist in live build</text>
+<!-- cameras -->
+<g id="camDots"></g>
+</svg>
+<div id="detail"><b>Tap a room or gold camera dot</b><br><span class="note">Details, coordinates and purpose show here.</span></div>
+</section>
+
+<section><h2>📐 Side view — decks stacked</h2>
+<svg viewBox="0 0 1150 520" role="img" aria-label="Ship side view">
+<polygon points="1080,300 900,180 700,150 300,150 120,210 60,300 120,400 500,450 900,410" fill="#101a3f" stroke="#24d3ff" stroke-width="3"/>
+<path d="M330,150 Q560,10 790,150" fill="none" stroke="#00ff00" stroke-width="4"/>
+<text x="560" y="70" text-anchor="middle" class="lbl">RIBBED DOME (arena roof)</text>
+<rect class="room" data-room="penthouse" x="700" y="95" width="190" height="52" rx="10" fill="#3d2a6b"/>
+<text x="795" y="127" text-anchor="middle" class="lbl">PENTHOUSE / OFFICE</text>
+<rect class="room" data-room="bridge" x="905" y="190" width="140" height="60" rx="12" fill="#142a6b"/>
+<text x="975" y="226" text-anchor="middle" class="lbl">BRIDGE →</text>
+<rect class="room" data-room="vip" x="700" y="160" width="190" height="95" fill="#14204d"/>
+<text x="795" y="205" text-anchor="middle" class="lbl">VIP 1–9</text><text x="795" y="228" text-anchor="middle" class="small">glass elevator</text>
+<rect class="room" data-room="arena" x="330" y="180" width="360" height="150" fill="#0a2a4d"/>
+<text x="510" y="250" text-anchor="middle" class="lbl">ARENA BOWL + SCREEN</text>
+<rect class="room" data-room="lobby" x="700" y="265" width="190" height="60" fill="#3d2a6b"/>
+<text x="795" y="300" text-anchor="middle" class="lbl">GRAND LOBBY</text>
+<rect class="room" data-room="brig" x="330" y="360" width="170" height="60" fill="#3d3d3d"/>
+<text x="415" y="396" text-anchor="middle" class="lbl">⛓️ BRIG (underbelly)</text>
+<rect class="room" data-room="coffee" x="520" y="360" width="170" height="60" fill="#4d2a0a"/>
+<text x="605" y="396" text-anchor="middle" class="lbl">HOST ROOMS</text>
+<circle cx="95" cy="300" r="42" fill="#142a6b" stroke="#24d3ff" stroke-width="3"/>
+<text x="95" y="375" text-anchor="middle" class="small">ENGINE</text>
+<text x="575" y="495" text-anchor="middle" class="small">Underbelly decks = future rooms · hull y[−163,139] ft in current build · interior deck heights reconciled at Gate 1</text>
+</svg></section>
+
+<section><h2>🏠 Rooms — the fitted plan</h2><div class="scroll"><table id="roomTable">
+<tr><th>Room</th><th>Where (planning grid, ft)</th><th>What happens there</th><th>Status</th></tr>
+</table></div></section>
+
+<section><h2>🎥 Cameras — every room, no bathrooms</h2>
+<p class="note">A camera is a row in a table: name, position (point A), look target (point B). Elite little device model — dome housing, glass lens, status LED, wall mount — fixed in corners where players can see it watching. Click a row.</p>
+<div class="scroll"><table id="camTable"><tr><th>Cam</th><th>Room</th><th>Position x,y,z (ft)</th><th>Looks at</th><th>Job</th></tr></table></div>
+<p class="warn"><span class="no">BATHROOMS: NO CAMERA. NO EXCEPTIONS.</span> Also no cameras in private avatar-creator booths. Camera list is data — adding one is adding a row, not rebuilding.</p>
+</section>
+
+<section><h2>🎛️ Director security wall — penthouse back office</h2>
+<p class="note">Penthouse front stays living space. Back office = <b>Office of Frii World</b>: wall of landscape screens, each a camera feed, big when you walk up. Click a feed to focus full-screen, back out to the grid — security-system style. Mock below; live feeds render the same 3D scene from each camera row, no video streaming needed.</p>
+<div id="dirGrid"></div>
+<div id="dirFocus"><div class="rec" style="color:var(--red);font-weight:700">● REC</div><h3 id="dirTitle"></h3><p class="note" id="dirBody"></p><button onclick="dirBack()">⬅ Back to grid</button></div>
+</section>
+
+<section><h2>🧍 Avatar creator — in fast, traits like an NFT</h2>
+<div class="flow">
+<span class="step">1 · Pick body<br><small>man / woman rig</small></span><span class="arr">→</span>
+<span class="step">2 · Body type<br><small>fat ↔ skinny morph, height</small></span><span class="arr">→</span>
+<span class="step">3 · Face<br><small>shape, skin, eyes, brows, nose, mouth, facial hair, glasses</small></span><span class="arr">→</span>
+<span class="step">4 · Hair<br><small>type + color</small></span><span class="arr">→</span>
+<span class="step">5 · Clothes + accessories<br><small>basic set free</small></span><span class="arr">→</span>
+<span class="step"><b>IN THE SHIP</b><br><small>target &lt; 60 seconds</small></span>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><b>One rig, everybody</b><br>Man + woman base bodies, same skeleton, same animation set wired once: idle, walk, run, Walk_Backward, sit/stand, clap. Morphs change shape; animations don't care.</div>
+<div class="card"><b>Trait layers</b><br>Body / face / hair / color / clothes / accessory = separate records. Rarity + ownership can live on-chain later without rebuilding. Presets first, sliders underneath.</div>
+<div class="card"><b>Shop</b><br>Body + basic clothes free forever. Premium hair, outfits, accessories unlock with points/wins, sellable later. Locked pieces shown in creator so people want them.</div>
+<div class="card"><b>Never 30 minutes</b><br>Randomize button, 6 starter presets, skip-and-fix-later. Creator booth is private — no camera.</div>
+</div></section>
+
+<section><h2>🎭 Host rooms &amp; scene presets</h2><div class="grid">
+<div class="card"><b>☕ Coffee &amp; Crypto (Stone)</b><br>Cozy lounge, couches + coffee table, sit points, giveaway booth. Host controls: big-board content, field-or-lounge scene, guest spotlight. <i>Example host room — host access by permission list.</i></div>
+<div class="card"><b>🎉 Friday Night Fiesta (Lady K)</b><br>Huge couch, everybody seated, interactables. <b>Fiesta → Mystery transform:</b> lights drop, clue props appear, board flips to evidence. Convicted avatar → brig, hears show, watches TV through bars. Host holds the key.</div>
+<div class="card"><b>🏟️ Field preset</b><br>Whole arena floor changes per show/game: plain floor, game zones, green perimeter. Host picks board: Frii Loop / YouTube / giveaway / winner.</div>
+<div class="card"><b>🛋️ Lounge preset</b><br>Same coordinates, dressed cozy: couches, tables, warm light. Scene = preset row (props + lights + board), swapped in seconds.</div>
+<div class="card"><b>🎁 Giveaway booth</b><br>3D booth in lobby/host rooms. Enter, spin/claim on board, winner spotlight camera cuts to them.</div>
+<div class="card"><b>⛓️ Brig</b><br>Underbelly cell, bars, bunk, TV showing the show, audio pass-through. Camera CAM-21 lets the room check on the prisoner. Exiled, not excluded.</div>
+</div></section>
+
+<section><h2>🌐 Multiplayer &amp; servers — light by design</h2>
+<div class="grid">
+<div class="card"><b>What syncs</b><br>Avatar trait record + position/rotation + animation state + room/scene state. Coordinates, not video. Tiny packets, 10–20 updates/sec.</div>
+<div class="card"><b>Server</b><br>WebSocket state server. Map it out on our OVH box first; Frii pays for bigger servers as rooms fill. Rooms = channels; ship = lobby of lobbies.</div>
+<div class="card"><b>Cameras are free</b><br>Director feeds render locally from camera rows — zero stream bandwidth. Recording = timestamped position/event log; replay any moment from any camera.</div>
+<div class="card"><b>Host permissions</b><br>Host role per room: board content, scene preset, brig key, spotlight, giveaway. Guests: sit, react, interact.</div>
+<div class="card"><b>Voice</b><br>Room voice channels later (WebRTC), proximity in lounge, stage mic for host. Brig hears show audio.</div>
+<div class="card"><b>Scale path</b><br>50 (Season 0) → rooms shard by show → regional servers. Avatar/trait records portable across all of it.</div>
+</div></section>
+
+<section><h2>🧭 Sequence &amp; gates — build order</h2><div class="scroll"><table>
+<tr><th>Gate</th><th>Work</th><th>Proof before next</th></tr>
+<tr><td>0 · This map</td><td>Rooms/cameras/systems agreed on paper</td><td>Michael + Farhaan sign the map</td></tr>
+<tr><td>1 · Hull truth</td><td>GPT A03 hull + deck-height reconciliation, bridge interior + console seated</td><td>Walk bridge, phone verdict</td></tr>
+<tr><td>2 · Avatar proof</td><td>Man/woman rigs, morphs, traits, &lt;60s creator</td><td>New player in ship &lt;60s</td></tr>
+<tr><td>3 · Camera proof</td><td>Elite camera model placed, penthouse office wall, grid/focus/back</td><td>Director cuts feeds live</td></tr>
+<tr><td>4 · One host room</td><td>Coffee &amp; Crypto lounge + board + giveaway booth + sit points</td><td>Mock show with crew</td></tr>
+<tr><td>5 · Multiplayer map-out</td><td>WebSocket state on our server, 10–50 avatars one room</td><td>Season 0 rehearsal, 1 Feb 2027</td></tr>
+<tr><td>6 · Fiesta + brig</td><td>Mystery transform, conviction → brig TV</td><td>Friday night live</td></tr>
+</table></div>
+<p class="note">Rules that don't move: no bathroom cameras · no fake XRPMan · phone is ground truth · one room really good before three poor · nothing merges/deploys to production without Michael's tap.</p>
+</section>
+
+<section><h2>💡 Ideas shelf</h2>
+<span class="pill">Winner spotlight cam auto-cut</span><span class="pill">Brig cam picture-in-picture on board</span>
+<span class="pill">Avatar trait drops for event attendance</span><span class="pill">Host room skins (Coffee / Fiesta / custom)</span>
+<span class="pill">Replay theatre: rewatch show from any seat</span><span class="pill">Earth/Moon window views from VIP</span>
+<span class="pill">Giveaway booth queue + winner walk-up</span><span class="pill">Director pre-plan: timed camera script per event</span>
+<span class="pill">Season champion returns as host/judge</span><span class="pill">Walk-Away Offer button on field</span>
+</section>
+</main>
+<footer>FriiWorld Starship map · planning document · live arena build untouched · coordinates in feet, +Z bow</footer>
+
+<script>
+const ROOMS={
+bridge:{n:"🌉 Bridge",w:"Bow, z 710→1060, wraparound windows",d:"Command deck. GPT's console (7.34×4.05×3.01 ft, practice piece) seats here. Captain/host controls, ship status, Earth ahead. Interior not built yet — GPT lane, Gate 1.",s:"Planned"},
+gangway:{n:"🚪 Boarding gangway",w:"z 480→710, level, cyan rails",d:"Entrance → bridge deck, level walk, no stairs. Arrival photo moment.",s:"In live build"},
+arena:{n:"🏟️ Arena bowl",w:"440×960 ft amidships, screen 368×207 bottom +28",d:"THE FRII GAMES floor. Plain game floor, centre Frii mark, green perimeter, dome through hull top, YouTube/Loop on mega screen with depth occlusion.",s:"Live"},
+lobby:{n:"🛎️ Grand Lobby",w:"Entrance level, reception + lounges",d:"Arrival, reception, elevator banks, giveaway booth nearby. Furniture set built (13 GLBs).",s:"Live / dressing"},
+vip:{n:"🥂 VIP suites 1–9",w:"Stacked decks, glass elevator, 60×40 ft suites",d:"Private suites facing arena + screen, corridor behind, per-suite access list. Penthouse on top.",s:"Live"},
+penthouse:{n:"🏢 Penthouse — Office of Frii World",w:"Top deck; back room = camera office",d:"Front: living space. Back: director wall of landscape camera screens, walk-up big, click focus / back to grid. Examples live here, movable anytime.",s:"Live shell · office planned"},
+coffee:{n:"☕ Coffee & Crypto room",w:"Port wing host room (planning grid)",d:"Stone's example host room: cozy lounge, couches, coffee table, sit points, giveaway booth, host board/scene controls.",s:"Planned"},
+fiesta:{n:"🎉 Friday Night Fiesta room",w:"Starboard wing host room (planning grid)",d:"Lady K murder mystery: huge couch, interactables, Fiesta→Mystery transform, conviction sends avatar to brig.",s:"Planned"},
+brig:{n:"⛓️ Brig",w:"Underbelly, away from show rooms",d:"Cell with bars, bunk, TV showing the show, audio pass-through. Prisoner watches through bars. Host holds key.",s:"Planned"},
+booth:{n:"🎁 Giveaway booth",w:"Lobby + host rooms",d:"3D booth: enter, board shows draw, winner spotlight camera.",s:"Planned"},
+engines:{n:"🔥 Twin engines",w:"Stern z −680, blue exhaust",d:"Exterior hero pieces, closest to concept. Engineering room future underbelly deck.",s:"Exterior live"}};
+const CAMS=[
+["CAM-01","Grand Lobby NW",-200,40,470,"Reception","Arrivals"],
+["CAM-02","Grand Lobby SE",200,40,380,"Elevator bank","Arrivals"],
+["CAM-03","Arena bowl east",218,90,0,"Field centre","Game wide"],
+["CAM-04","Arena bowl west",-218,90,0,"Field centre","Game wide"],
+["CAM-05","Mega screen reverse",0,120,-340,"Bowl + crowd","Reaction"],
+["CAM-06","Field low corner",150,12,300,"Centre mark","Player close"],
+["CAM-07","Contestant room",-120,30,-380,"Door","Entrances"],
+["CAM-08","Gangway",0,25,600,"Entrance","Arrival"],
+["CAM-09","Bridge",-60,35,980,"Console + windows","Command"],
+["CAM-10","VIP corridor",120,100,400,"Suite doors","VIP"],
+["CAM-11","VIP suite example",-100,100,400,"Screen view","Suite life"],
+["CAM-12","Penthouse front",-80,150,420,"Living space","Office"],
+["CAM-13","Camera office",80,150,460,"Director wall","Behind scenes"],
+["CAM-14","Coffee & Crypto",-260,25,180,"Couches","Host show"],
+["CAM-15","Coffee board reverse",-180,25,260,"Host seat","Host close"],
+["CAM-16","Fiesta room",260,25,180,"Huge couch","Mystery wide"],
+["CAM-17","Fiesta clue wall",180,25,260,"Board","Clues"],
+["CAM-18","Giveaway booth",200,20,330,"Booth","Draw"],
+["CAM-19","Elevator lobby G",133,25,430,"Glass elevator","Movement"],
+["CAM-20","Under-arena hall",0,15,-100,"Hall","Backstage"],
+["CAM-21","Brig",-240,15,-260,"Cell + TV","Prisoner check-in"],
+["CAM-22","Wing port exterior",-560,60,-100,"Hull + Earth","Beauty"],
+["CAM-23","Wing starboard exterior",560,60,-100,"Hull + Moon","Beauty"],
+["CAM-24","Engines stern",0,60,-640,"Twin engines","Beauty"]];
+const detail=document.getElementById('detail');
+function showRoom(k){const r=ROOMS[k];if(!r)return;document.querySelectorAll('.room').forEach(e=>e.classList.toggle('sel',e.dataset.room===k));
+detail.innerHTML=`<b>${r.n}</b> <span class="pill">${r.s}</span><br><span class="note">${r.w}</span><br>${r.d}`;detail.scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.querySelectorAll('.room').forEach(e=>e.addEventListener('click',()=>showRoom(e.dataset.room)));
+// rooms table
+const rt=document.getElementById('roomTable');
+Object.values(ROOMS).forEach(r=>{rt.insertAdjacentHTML('beforeend',`<tr><td><b>${r.n}</b></td><td>${r.w}</td><td>${r.d}</td><td>${r.s}</td></tr>`);});
+// cameras: table + dots (map x[-612,612]->[30,870], z[1060,-680]->[30,1120])
+const ct=document.getElementById('camTable'),dots=document.getElementById('camDots');
+function showCam(c){detail.innerHTML=`<b>🎥 ${c[0]} — ${c[1]}</b><br><span class="note">Position x${c[2]}, y${c[3]}, z${c[4]} ft · looks at ${c[5]}</span><br>Job: ${c[6]}. Fixed elite dome camera, status LED, director-grid feed.`;detail.scrollIntoView({behavior:'smooth',block:'nearest'});}
+CAMS.forEach(c=>{ct.insertAdjacentHTML('beforeend',`<tr data-cam="${c[0]}"><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]}, ${c[3]}, ${c[4]}</td><td>${c[5]}</td><td>${c[6]}</td></tr>`);
+const cx=30+(c[2]+612)/1224*840, cy=30+(1060-c[4])/1740*1090;
+dots.insertAdjacentHTML('beforeend',`<circle class="camdot" data-cam="${c[0]}" cx="${cx}" cy="${cy}" r="9"><title>${c[0]} ${c[1]}</title></circle>`);});
+document.querySelectorAll('[data-cam]').forEach(e=>e.addEventListener('click',()=>showCam(CAMS.find(c=>c[0]===e.dataset.cam))));
+// director mock
+const dg=document.getElementById('dirGrid');
+CAMS.slice(0,12).forEach(c=>{const t=document.createElement('div');t.className='tile';
+t.innerHTML=`<span class="rec">● REC</span><b>${c[0]}</b><small class="note">${c[1]} → ${c[5]}</small>`;
+t.onclick=()=>{dg.style.display='none';const f=document.getElementById('dirFocus');f.style.display='block';
+document.getElementById('dirTitle').textContent=`${c[0]} — ${c[1]}`;
+document.getElementById('dirBody').textContent=`Focused feed. Position x${c[2]}, y${c[3]}, z${c[4]} ft, looking at ${c[5]}. Job: ${c[6]}. (Mock tile — live feed renders scene from this camera row.)`;};
+dg.appendChild(t);});
+function dirBack(){document.getElementById('dirFocus').style.display='none';dg.style.display='grid';}
+</script></body></html>
