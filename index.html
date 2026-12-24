@@ -5449,6 +5449,48 @@ function updateYTScreen(){
  }
 }
 
+/* FriiWorld Starship orbit integration (GPT A02 hull + Earth/Moon) */
+(function(){
+ scene.background=new Color(0x01030a); if(scene.fog)scene.fog.density=0.000012; camera.far=40000; camera.updateProjectionMatrix();
+ const orbitGroup=new Group(); scene.add(orbitGroup);
+ function texFrom(url,srgb){const img=new Image();const t=new CanvasTexture(img);if(srgb)t.colorSpace=SRGBColorSpace;img.onload=()=>{t.needsUpdate=true};img.src=url;return t}
+ // Stars
+ {const n=2500,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const r=17000,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph);pos[i*3+2]=r*Math.sin(ph)*Math.sin(th)}const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(pos,3));orbitGroup.add(new Points(g,new PointsMaterial({color:0xcfe8ff,size:28,sizeAttenuation:true})))}
+ // Earth + clouds + atmosphere, Moon: separate non-intersecting orbital paths around ship, >2000ft clearance
+ const earth=new Mesh(new SphereGeometry(2600,48,32),new MeshStandardMaterial({map:texFrom('earth.jpg',1),roughness:1,metalness:0}));
+ const clouds=new Mesh(new SphereGeometry(2635,48,32),new MeshBasicMaterial({map:texFrom('clouds.png',1),transparent:true,opacity:.5,blending:AdditiveBlending,depthWrite:false}));
+ const atmos=new Mesh(new SphereGeometry(2740,48,32),new MeshBasicMaterial({color:0x2a7fff,transparent:true,opacity:.14,side:BackSide,blending:AdditiveBlending,depthWrite:false}));
+ const earthGroup=new Group();earthGroup.add(earth,clouds,atmos);orbitGroup.add(earthGroup);
+ const moon=new Mesh(new SphereGeometry(700,40,28),new MeshStandardMaterial({map:texFrom('moon.jpg',1),roughness:1}));orbitGroup.add(moon);
+ const sun2=new DirectionalLight(0xffffff,1.6);sun2.position.set(6000,3000,4000);orbitGroup.add(sun2);
+ // Level boarding gangway from arena entrance toward bow
+ {const deck=new Mesh(new BoxGeometry(26,2,150),new MeshStandardMaterial({color:0x1a2436,roughness:.6,metalness:.6}));deck.position.set(0,-1,455);orbitGroup.add(deck);
+  for(const sx of[-13,13]){const rail=new Mesh(new BoxGeometry(.7,.7,150),new MeshBasicMaterial({color:0x24d3ff}));rail.position.set(sx,4,455);orbitGroup.add(rail)}}
+ // Ship hull from GPT GLB (A02 in hand; A03 review zip contained no GLB)
+ fetch('ship.glb').then(r=>r.arrayBuffer()).then(buf=>{
+  const dv=new DataView(buf),jl=dv.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl)));
+  const bo=20+jl+8,bin=new Uint8Array(buf,bo);
+  const acc=i=>{const a=j.accessors[i],bv=j.bufferViews[a.bufferView],o=(bv.byteOffset||0)+(a.byteOffset||0),comp={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];return new comp(buf,bo+o,a.count*n)};
+  const imgTex=j.images.map(im=>{const bv=j.bufferViews[im.bufferView],blob=new Blob([bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],{type:im.mimeType});return texFrom(URL.createObjectURL(blob),1)});
+  const mats=j.materials.map(m=>{const p=m.pbrMetallicRoughness||{},f=p.baseColorFactor||[1,1,1,1];return new MeshStandardMaterial({color:new Color(f[0],f[1],f[2]),map:p.baseColorTexture?imgTex[j.textures[p.baseColorTexture.index].source]:null,emissive:m.emissiveFactor?new Color(...m.emissiveFactor):new Color(0),emissiveIntensity:1.4,roughness:p.roughnessFactor??.75,metalness:p.metallicFactor??.35,side:DoubleSide})});
+  const ship=new Group();
+  for(const mesh of j.meshes)for(const pr of mesh.primitives){const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(acc(pr.attributes.POSITION),3));if(pr.attributes.NORMAL)g.setAttribute('normal',new BufferAttribute(acc(pr.attributes.NORMAL),3));if(pr.attributes.TEXCOORD_0)g.setAttribute('uv',new BufferAttribute(acc(pr.attributes.TEXCOORD_0),2));if(pr.indices!==undefined)g.setIndex(new BufferAttribute(acc(pr.indices),1));ship.add(new Mesh(g,mats[pr.material||0]))}
+  ship.scale.setScalar(3.280839895);ship.position.set(0,-40,-520);orbitGroup.add(ship);window.__friiShip=ship;
+ }).catch(e=>console.warn('ship load',e));
+ // Space View camera: bow / wings / engines / underside
+ const views=[null,[0,260,1900],[2100,420,-350],[0,380,-2600],[900,-950,500]];const names=['🚀 Space','🚀 Bow','🚀 Wings','🚀 Engines','🚀 Underside'];let vi=0,ang=0;
+ const btn=document.createElement('button');btn.textContent=names[0];btn.style.cssText='position:fixed;left:14px;top:196px;z-index:60;min-height:56px;padding:10px 16px;border-radius:14px;border:1px solid #24d3ff;background:#08111de6;color:#eff4ff;font:700 16px system-ui,sans-serif';
+ btn.onclick=()=>{vi=(vi+1)%views.length;btn.textContent=views[vi]?names[vi]+' ✕':names[0]};document.body.appendChild(btn);
+ let drag=null;addEventListener('pointerdown',e=>{if(vi)drag=e.clientX});addEventListener('pointermove',e=>{if(drag!==null&&vi){ang+=(e.clientX-drag)*.005;drag=e.clientX}});addEventListener('pointerup',()=>drag=null);
+ const t0=performance.now();
+ (function tick(){requestAnimationFrame(tick);const t=(performance.now()-t0)/1000;
+  const ea=t*.008+2.2;earthGroup.position.set(Math.cos(ea)*9500,Math.sin(t*.003)*900,Math.sin(ea)*9500);earth.rotation.y=t*.01;clouds.rotation.y=t*.013;
+  const ma=-t*.005+.6;moon.position.set(Math.cos(ma)*14500,2600+Math.sin(t*.002)*700,Math.sin(ma)*14500);moon.rotation.y=t*.004;
+  if(views[vi]){const v=views[vi],c=Math.cos(ang),s=Math.sin(ang);camera.position.set(v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c);camera.lookAt(0,40,-350)}
+ })();
+ window.__friiOrbit={earthGroup,moon,get view(){return vi}};
+})();
+
 var last=performance.now(),frames=0,secs=0,fps=0;function animate(now2){window.__friiArena={get player(){return player},get mode(){return mode},setMode(m){mode=m},teleport(x,y,z,yawIn,pitchIn){player.set(x,y,z);if(yawIn!==undefined)yaw=yawIn;if(pitchIn!==undefined)pitch=pitchIn;},get liftY(){return liftY}};requestAnimationFrame(animate);let raw=(now2-last)/1e3,dt2=Math.max(0,Math.min(.05,raw));liftTick(dt2);if(last=now2,mode==="orbit"){let r=orbitR,cy=viewName==="lab"?1.6:viewName==="facade"?103:75,cz=viewName==="facade"?475:0;camera.position.set(Math.sin(orbitA)*Math.cos(orbitE)*r,cy+Math.sin(orbitE)*r,cz+Math.cos(orbitA)*Math.cos(orbitE)*r),camera.lookAt(0,viewName==="lab"?1:cy-12,cz)}else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,l=Math.max(1,Math.hypot(f,side));run=!!(keys.ShiftLeft||keys.ShiftRight||touchRun);let speed=run?D.sprint:D.walk,dx=(Math.sin(-yaw)*f+Math.cos(yaw)*side)/l,dz=(-Math.cos(yaw)*f+Math.sin(-yaw)*side)/l,travel=(introDone&&sitState==='stand')?move(dx*speed*dt2,dz*speed*dt2):0;phase+=travel*(2*Math.PI)/(run?9:5);
 let motion=travel>.001?(f<-.25?'Walk_Backward':(run?'RunFast':'Walking')):'Idle_11'/*stairs upright; backward = Walk_Backward facing yaw*/;
 if(sitState==='sitting-down'){sitT+=dt2*2.4;motion='Step_to_Sit_Transition';if(sitT>=5.6667)sitState='seated';}
