@@ -9,7 +9,7 @@
  var lines=[],t0=Date.now();
  function log(m){var l='['+((Date.now()-t0)/1000).toFixed(1)+'s] '+m;lines.push(l);if(lines.length>200)lines.shift();var el=document.getElementById('friiLogText');if(el)el.textContent=lines.join('\n');}
  window.__friiLog=log;
- log('boot: '+navigator.userAgent);
+ log('boot: BUILD sw-v3 2026-12-24 15:44Z | '+navigator.userAgent);
  log('display-mode standalone='+matchMedia('(display-mode: standalone)').matches+' fullscreen='+matchMedia('(display-mode: fullscreen)').matches+' navigator.standalone='+navigator.standalone+' installedFlag='+(function(){try{return localStorage.getItem('friiInstalled')}catch(e){return 'err'}})());
  addEventListener('error',function(e){log('ERROR: '+(e.message||e.type)+' @ '+(e.filename||'')+':'+(e.lineno||''));showBtn(true);});
  addEventListener('unhandledrejection',function(e){log('REJECT: '+((e.reason&&e.reason.message)||e.reason));showBtn(true);});
@@ -5678,8 +5678,8 @@ requestAnimationFrame(animate);window.addEventListener("error",e=>{$("error").st
      setTimeout(function(){location.reload();},900);
    });
    window.addEventListener('load',function(){
-     navigator.serviceWorker.register('sw.js').then(function(reg){
-       setInterval(function(){reg.update().catch(function(){});},60000);
+     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+       reg.update().catch(function(){});setInterval(function(){reg.update().catch(function(){});},60000);
        document.addEventListener('visibilitychange',function(){
          if(document.visibilityState==='visible')reg.update().catch(function(){});
        });
