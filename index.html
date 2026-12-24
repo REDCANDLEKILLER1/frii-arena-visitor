@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Frii Arena"><meta name="theme-color" content="#070b1a">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FriiWorld Arena | V12.3 Fullscreen</title>
 <style>
@@ -5508,4 +5508,88 @@ fitArenaViewport();updateFullscreenButton();
 
 requestAnimationFrame(animate);window.addEventListener("error",e=>{$("error").style.display="block",$("error").textContent=e.message});
 
-</script></body></html>
+</script><!-- Frii install gate: forced install overlay, persistent until standalone -->
+<style>
+#installGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 120% at 50% 0%,#101a3f 0%,#070b1a 60%);color:#eff4ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center}
+#installGate .card{max-width:420px;width:100%}
+#installGate img{width:128px;height:128px;border-radius:28px;box-shadow:0 0 42px #24d3ff55}
+#installGate h1{font-size:30px;margin:20px 0 6px;letter-spacing:.04em}
+#installGate p{font-size:17px;line-height:1.5;color:#c7d7f5;margin:8px 0}
+#installGate .steps{text-align:left;font-size:17px;line-height:1.65;background:#0d1430;border:1px solid #26d4ff66;border-radius:16px;padding:16px 20px;margin:16px 0;display:none}
+#installGate button{display:block;width:100%;min-height:72px;font-size:22px;font-weight:700;border:0;border-radius:18px;background:#00ff00;color:#04140a;margin-top:18px;touch-action:manipulation}
+#installGate button:active{transform:scale(.98)}
+#installGate .cont{display:none;background:transparent;color:#8fa8c8;font-size:15px;font-weight:400;min-height:56px;text-decoration:underline}
+</style>
+<div id="installGate" role="dialog" aria-label="Install FriiWorld Arena">
+ <div class="card">
+  <img src="icon-192.png" alt="Frii">
+  <h1>Install FriiWorld Arena</h1>
+  <p id="igMsg">Install the arena to enter. One tap, then it opens full screen like a real app — every time.</p>
+  <div class="steps" id="igSteps"></div>
+  <button id="igInstall">INSTALL</button>
+  <button class="cont" id="igContinue">Continue in browser</button>
+ </div>
+</div>
+<script>
+(function(){
+ // Auto-update: network-first SW (sw.js) + skipWaiting/clients.claim there;
+ // here: reload once when a new SW takes control, check periodically.
+ if('serviceWorker' in navigator){
+   var hadController=!!navigator.serviceWorker.controller,reloading=false;
+   navigator.serviceWorker.addEventListener('controllerchange',function(){
+     if(!hadController||reloading)return;reloading=true;
+     var t=document.createElement('div');
+     t.textContent='Updating FriiWorld Arena…';
+     t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:100000;background:#0d1430;color:#eff4ff;border:1px solid #00ff00;border-radius:14px;padding:14px 22px;font:600 16px system-ui,sans-serif';
+     document.body.appendChild(t);
+     setTimeout(function(){location.reload();},900);
+   });
+   window.addEventListener('load',function(){
+     navigator.serviceWorker.register('sw.js').then(function(reg){
+       setInterval(function(){reg.update().catch(function(){});},60000);
+       document.addEventListener('visibilitychange',function(){
+         if(document.visibilityState==='visible')reg.update().catch(function(){});
+       });
+     }).catch(function(){});
+   });
+ }
+})();
+(function(){
+ var gate=document.getElementById('installGate');
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone){gate.remove();return;}
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var deferred=null,attempted=false;
+ var btn=document.getElementById('igInstall'),msg=document.getElementById('igMsg'),
+     steps=document.getElementById('igSteps'),cont=document.getElementById('igContinue');
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+ window.addEventListener('appinstalled',function(){
+   try{localStorage.setItem('friiInstalled','1');}catch(_){}
+   msg.textContent='Installed. Open FriiWorld Arena from your home screen.';
+   btn.textContent='OPEN FROM HOME SCREEN';steps.style.display='none';
+ });
+ function showSteps(html){steps.innerHTML=html;steps.style.display='block';}
+ btn.addEventListener('click',function(){
+   if(isIOS){
+     showSteps('<b>On iPhone / iPad:</b><br>1. Tap the <b>Share</b> button in Safari<br>2. Tap <b>Add to Home Screen</b><br>3. Tap <b>Add</b><br>4. Open <b>Frii Arena</b> from your home screen');
+     btn.textContent='TAP SHARE, THEN ADD TO HOME SCREEN';
+     return;
+   }
+   if(deferred){
+     try{deferred.prompt();}catch(_){}
+     deferred.userChoice.then(function(c){
+       if(c&&c.outcome==='accepted'){msg.textContent='Installing… open FriiWorld Arena from your home screen.';}
+       deferred=null;
+     }).catch(function(){});
+     return;
+   }
+   // Desktop / no prompt available: instruct, then allow continue after attempt.
+   attempted=true;
+   showSteps('<b>Install from your browser:</b><br>Open the browser menu and choose <b>Install app</b> / <b>Add to Home Screen</b>, then open Frii Arena from your home screen or apps.');
+   cont.style.display='block';
+ });
+ cont.addEventListener('click',function(){if(attempted)gate.remove();});
+})();
+</script>
+</body></html>
