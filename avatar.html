@@ -1,0 +1,389 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frii Games — Avatar Studio + Director Cameras (Proof)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b1a;color:#eff4ff;font-family:system-ui,sans-serif;overflow-x:hidden}
+header{padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.sub{color:#9fb4d8;font-size:12px}
+#timer{margin-left:auto;background:#0d1430;border:1px solid #24d3ff;border-radius:10px;padding:6px 10px;font-weight:700}
+#director{position:absolute;left:0;right:0;top:0;height:150px;z-index:5;pointer-events:none;border-bottom:2px solid #00ff00}
+#director canvas{position:absolute;inset:0;width:100%;height:100%}
+.camlabel{pointer-events:auto;position:absolute;top:4px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:2px 7px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid #335}
+.camlabel.on{border-color:#00ff00;color:#00ff00}
+#main{position:relative;height:52vh;min-height:340px}
+#main canvas{position:absolute;inset:0;width:100%;height:100%}
+#log{position:absolute;right:8px;top:8px;width:250px;max-height:90%;overflow:auto;background:rgba(7,11,26,.85);border:1px solid #335;border-radius:10px;padding:8px;font-size:11px}
+#log b{color:#00ff00}
+.panel{padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:#0d1430;border:1px solid #223;border-radius:14px;padding:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:#24d3ff}
+button{background:#101a3f;color:#eff4ff;border:1px solid #335;border-radius:9px;padding:8px 10px;margin:3px;cursor:pointer;font-size:13px}
+button.on{border-color:#00ff00;color:#00ff00}button.locked{opacity:.75;border-color:#8c52ff}
+input[type=range]{width:100%}label{font-size:12px;color:#cfe0ff;display:block;margin-top:8px}
+.sw{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #445;margin:3px;cursor:pointer;vertical-align:middle}
+.sw.on{border-color:#00ff00}
+.rar{font-size:10px;padding:1px 6px;border-radius:8px;background:#223}
+.r-rare{color:#24d3ff}.r-epic{color:#c39bff}.r-legendary{color:#ffd54a}.r-common{color:#b9c6dd}
+pre{white-space:pre-wrap;font-size:11px;color:#b9c6dd}
+.big{background:#00ff00;color:#04140a;font-weight:800;border:none;padding:12px 18px}
+</style></head><body>
+<header><div><h1>🎭 Frii Games Avatar Studio</h1><div class="sub">Proof build · one rig, man + woman · trait layers like an NFT · cameras in every room — <b>never bathrooms</b></div></div>
+<div id="timer">⏱ 0.0s / 60s</div></header>
+
+<div class="sub" style="padding:0 14px">🎬 DIRECTOR — tap a camera to cut it fullscreen · <button id="gridbtn">▦ Back to grid</button> Cameras are viewpoints in the 3D world, not video streams.</div>
+<div id="main"><div id="director"></div><div id="log"><b>EVENT LOG</b><div id="loglines"></div></div></div>
+
+<div class="panel">
+<div class="card"><h2>1 · Body (same rig, same animations)</h2>
+<button data-k="body" data-v="man">♂ Man</button><button data-k="body" data-v="woman">♀ Woman</button>
+<label>Height <span id="hval"></span></label><input id="height" type="range" min="58" max="80" value="69">
+<label>Build — skinny ↔ fat</label><input id="build" type="range" min="-100" max="100" value="0">
+<label>Muscle / shoulders</label><input id="muscle" type="range" min="-100" max="100" value="0">
+<h2 style="margin-top:12px">Preview animation</h2>
+<button data-anim="Idle_Loop">Idle</button><button data-anim="Walk_Loop">Walk</button><button data-anim="Sprint_Loop">Sprint</button><button data-anim="Sitting_Idle_Loop">Sit</button><button data-anim="Dance_Loop">Dance</button>
+</div>
+
+<div class="card"><h2>2 · Face</h2>
+<div id="faces"></div>
+<label>Skin tone</label><div id="skins"></div>
+<label>Eyes — size</label><input id="eyesize" type="range" min="50" max="160" value="100">
+<label>Brows — height / angle</label><input id="brow" type="range" min="-100" max="100" value="0">
+<label>Nose — size</label><input id="nose" type="range" min="40" max="180" value="100">
+<label>Mouth — width / smile</label><input id="mouth" type="range" min="-100" max="100" value="20">
+<label>Facial hair</label><div id="beards"></div>
+<label>Glasses</label><div id="glasses"></div>
+</div>
+
+<div class="card"><h2>3 · Hair</h2><div id="hairs"></div><label>Hair color</label><div id="haircolors"></div>
+<h2 style="margin-top:12px">4 · Clothes <span class="rar r-common">basic set free</span></h2><div id="outfits"></div><label>Outfit color</label><div id="outfitcolors"></div>
+</div>
+
+<div class="card"><h2>5 · Accessories</h2><div id="accs"></div>
+<h2 style="margin-top:12px">⭐ Premium shop (locked proof)</h2><div id="shop"></div>
+<div class="sub">Premium traits unlock later with points / wins. Ownership + rarity recorded per trait (see data model below).</div>
+</div>
+
+<div class="card"><h2>Finish</h2>
+<button id="random">🎲 Randomize</button>
+<button class="big" id="save">💾 Save avatar</button>
+<button id="load">Load saved</button>
+<pre id="traitjson"></pre>
+</div>
+
+<div class="card"><h2>🎙 Host control (proof)</h2>
+<div class="sub">Host-access room panel — pick what the big board shows, pick the scene. Example: a Coffee &amp; Crypto-style host room where people enter, sit, and watch.</div>
+<label>Big board content</label>
+<button data-board="Frii Games loop">Loop</button><button data-board="YouTube stream">YouTube</button><button data-board="Giveaway booth">Giveaway</button><button data-board="Winner spotlight">Winner</button>
+<label>Scene preset</label>
+<button data-scene="field">Game field</button><button data-scene="lounge">VIP lounge</button><button data-scene="living">Cozy living room</button><button data-scene="fiesta">🎉 Friday Night Fiesta</button>
+<label>Fiesta — murder mystery (Lady K / Stake_N_Bake / Stone host room)</label>
+<button id="mystery">🔪 Mystery time: transform room</button>
+<button id="accuse">🚔 Accuse avatar → jail cell</button>
+<button id="release">🔓 Host release</button>
+<div class="sub">Fiesta: huge couch, host avatars seated, interactable props. Mystery time dims lights, props swap. Accused/convicted avatar teleports to the brig elsewhere in the spaceship — still hears the show, watches it on the cell TV — innocent or not — host releases.</div>
+<div class="sub">Seats = sit points (tap Sit preview). Giveaway booth = 3D placeholder in scene, right side. Penthouse becomes the <b>Office of Frii World</b>: back-office wall of landscape monitors (behind avatar), walk up big, click a monitor to focus its feed, Back to grid returns. Examples are movable — current arena system untouched.</div>
+</div>
+<div class="card"><h2>How this scales (Farhaan notes)</h2><pre>
+AVATARS: wire ONE rig once. Man/woman = same
+skeleton + proportion morphs, so every clip
+(walk/idle/sit/dance…) works on everybody.
+Traits are layers: body / face / hair /
+clothes / accessory — each with rarity
+(common/rare/epic/legendary) + owner.
+Basic set free; premium = points/wins shop.
+Avatar = small JSON of trait IDs, saved to
+the player's FriiMe account. Create in &lt;60s.
+
+CAMERAS: named viewpoints placed in rooms
+(lobby, bowl, VIP, penthouse, bridge,
+gangway — NO bathrooms, ever). Director grid
+= same 3D scene rendered from each camera;
+click = cut to main. Recording = event log
++ replay data (positions/traits), not video
+files — tiny, re-watchable from any angle.
+
+MULTIPLAYER (later, OVH server): WebSocket
+state server. Clients send position +
+animation state + trait JSON only (~small).
+Server relays; every phone renders locally.
+Cameras cost nothing extra — they're just
+viewpoints. 50 players = easy; scale by
+rooms/shards. Frii pays for servers, we
+map it out on ours first.
+</pre></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/loaders/":"./vendor/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const t0=performance.now(); setInterval(()=>{const s=(performance.now()-t0)/1000;$('#timer').textContent=`⏱ ${s.toFixed(1)}s / 60s`+(s<60?' ✓':' — over, but saved avatars load instantly')},100);
+const logEl=$('#loglines');
+function log(msg){const t=new Date().toLocaleTimeString();logEl.innerHTML+=`<div>[${t}] ${msg}</div>`;logEl.parentElement.scrollTop=1e6}
+log('Director online. Cameras: Lobby, Bowl, VIP, Penthouse, Bridge, Gangway. Bathrooms: none, by design.');
+
+const state={body:'man',heightIn:69,build:0,muscle:0,face:'classic',skin:'#c68642',eyesize:100,brow:0,nose:100,mouth:20,beard:'none',glasses:'none',hair:'short',hairColor:'#2b1c10',outfit:'tee',outfitColor:'#226ba8',acc:'none'};
+const TRAITS={
+ faces:[['classic','Classic','common'],['round','Round','common'],['square','Square jaw','rare'],['long','Long','rare'],['hero','Hero','epic']],
+ beards:[['none','None','common'],['stubble','Stubble','common'],['full','Full beard','rare'],['goatee','Goatee','rare']],
+ glasses:[['none','None','common'],['round','Round','common'],['shades','Shades','rare'],['visor','Neon visor','epic']],
+ hairs:[['none','Bald','common'],['short','Short','common'],['long','Long','common'],['mohawk','Mohawk','rare'],['bun','Bun','rare'],['afro','Afro','epic']],
+ outfits:[['tee','Tee','common'],['jacket','Jacket','common'],['suit','Suit','rare'],['hoodie','Hoodie','rare'],['armor','Arena armor','epic']],
+ accs:[['none','None','common'],['cap','Cap','common'],['chain','Chain','rare'],['backpack','Backpack','rare'],['headphones','Headphones','epic']],
+ shop:[['crown','👑 Gold crown','legendary',5000],['goldchain','⛓ Gold chain','legendary',3500],['neonjacket','🌈 Neon jacket','epic',2000],['angelwings','🪽 Angel wings','legendary',8000]]
+};
+function traitButtons(id,key){const el=$('#'+id);el.innerHTML='';for(const[v,name,rar]of TRAITS[id]){const b=document.createElement('button');b.innerHTML=`${name} <span class="rar r-${rar}">${rar}</span>`;b.onclick=()=>{state[key]=v;apply();mark()};b.dataset.k=key;b.dataset.v=v;el.appendChild(b)}}
+traitButtons('faces','face');traitButtons('beards','beard');traitButtons('glasses','glasses');traitButtons('hairs','hair');traitButtons('outfits','outfit');traitButtons('accs','acc');
+for(const[v,name,rar,price]of TRAITS.shop){const b=document.createElement('button');b.className='locked';b.innerHTML=`🔒 ${name} <span class="rar r-${rar}">${rar}</span> · ${price} pts`;b.onclick=()=>log(`🔒 ${name} is premium — unlock with ${price} points/wins (shop proof only).`);$('#shop').appendChild(b)}
+function swatches(id,key,colors){const el=$('#'+id);for(const c of colors){const s=document.createElement('span');s.className='sw';s.style.background=c;s.dataset.k=key;s.dataset.v=c;s.onclick=()=>{state[key]=c;apply();mark()};el.appendChild(s)}}
+swatches('skins','skin',['#ffe0bd','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21']);
+swatches('haircolors','hairColor',['#111111','#2b1c10','#6b4423','#c9a227','#b0b0b0','#d43d2a','#226ba8','#00c853','#8c52ff']);
+swatches('outfitcolors','outfitColor',['#226ba8','#00c853','#d43d2a','#111827','#f5f5f5','#8c52ff','#ff8f00','#00acc1']);
+$$('[data-k="body"]').forEach(b=>b.onclick=()=>{state.body=b.dataset.v;if(state.body==='woman'&&state.hair==='short')state.hair='long';apply();mark()});
+for(const[id,key]of[['height','heightIn'],['build','build'],['muscle','muscle'],['eyesize','eyesize'],['brow','brow'],['nose','nose'],['mouth','mouth']])
+ $('#'+id).oninput=e=>{state[key]=+e.target.value;apply()};
+function mark(){$$('button[data-k]').forEach(b=>b.classList.toggle('on',state[b.dataset.k]===b.dataset.v));
+ $$('.sw').forEach(s=>s.classList.toggle('on',state[s.dataset.k]===s.dataset.v));
+ $('#hval').textContent=`${Math.floor(state.heightIn/12)}'${state.heightIn%12}"`;
+ $('#traitjson').textContent='TRAIT JSON (what gets saved/sent):\n'+JSON.stringify(state,null,1)}
+
+// ---- 3D ----
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+$('#main').prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1430);scene.fog=new THREE.Fog(0x0d1430,30,90);
+scene.add(new THREE.HemisphereLight(0xcfe6ff,0x223,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(5,10,6);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({color:0x101a3f,roughness:.9}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.35,64),new THREE.MeshBasicMaterial({color:0x00ff00,side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.01;scene.add(ring);
+// room backdrop panels (proof sets)
+const ROOMS=[['Lobby',0x226ba8],['Bowl',0x00c853],['VIP Suite',0x8c52ff],['Penthouse',0xff8f00],['Bridge',0x24d3ff],['Gangway',0xd43d2a]];
+ROOMS.forEach(([name,color],i)=>{const a=i/ROOMS.length*Math.PI*2;
+ const p=new THREE.Mesh(new THREE.BoxGeometry(7,4.5,.3),new THREE.MeshStandardMaterial({color,roughness:.85}));
+ p.position.set(Math.sin(a)*11,2.25,Math.cos(a)*11);p.lookAt(0,2.25,0);scene.add(p)});
+const CAMS=ROOMS.map(([name],i)=>{const a=i/ROOMS.length*Math.PI*2+0.5;
+ return{name,cam:new THREE.PerspectiveCamera(45,1,.1,200),pos:new THREE.Vector3(Math.sin(a)*4.6,2.2,Math.cos(a)*4.6)}});
+CAMS.forEach(c=>{c.cam.position.copy(c.pos);c.cam.lookAt(0,1.1,0)});
+let mainCam=CAMS[0],gridMode=false;
+const camLEDs=[];
+CAMS.forEach((c,i)=>{ // elite little procedural security camera: mount, body, dome/bullet, lens glass, LED
+ const g=new THREE.Group();const dark=new THREE.MeshStandardMaterial({color:0x141a26,roughness:.35,metalness:.7});
+ const white=new THREE.MeshStandardMaterial({color:0xe8edf5,roughness:.4,metalness:.2});
+ const mount=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.3,12),dark);mount.position.y=.28;g.add(mount);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,.34),dark);arm.position.set(0,.42,-.1);g.add(arm);
+ if(i%2===0){ // dome
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.12,24),white);g.add(base);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.2,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x0a1420,roughness:.08,metalness:.1,transparent:true,opacity:.82}));
+  dome.rotation.x=Math.PI;dome.position.y=-.05;g.add(dome);
+  const lens=new THREE.Mesh(new THREE.SphereGeometry(.085,18,14),new THREE.MeshPhysicalMaterial({color:0x24d3ff,roughness:.03,metalness:.3,emissive:0x0a4a66}));
+  lens.position.set(0,-.13,.07);g.add(lens);
+ }else{ // bullet
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.52,20),white);body.rotation.x=Math.PI/2;g.add(body);
+  const hood=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.16,20,1,true),dark);hood.rotation.x=Math.PI/2;hood.position.z=.3;g.add(hood);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.105,24),new THREE.MeshPhysicalMaterial({color:0x24d3ff,roughness:.03,metalness:.3,emissive:0x0a4a66}));
+  lens.position.z=.27;g.add(lens);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,8,24),new THREE.MeshBasicMaterial({color:0x00ff00}));ring2.position.z=.26;g.add(ring2);
+ }
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),new THREE.MeshBasicMaterial({color:0xff2222}));
+ led.position.set(.14,.1,.12);g.add(led);camLEDs.push(led);
+ g.position.copy(c.pos).add(new THREE.Vector3(0,.55,0));g.lookAt(0,1.0,0);scene.add(g);c.model=g});
+document.addEventListener('click',e=>{if(e.target.id==='gridbtn'){gridMode=true;log('▦ Director GRID — all 6 cameras. Tap a label to focus.')}});
+
+const dirEl=$('#director');
+CAMS.forEach((c,i)=>{const l=document.createElement('div');l.className='camlabel'+(i===0?' on':'');l.textContent='📷 '+c.name;
+ l.style.left=((i+.5)/CAMS.length*100)+'%';l.onclick=()=>{gridMode=false;mainCam=c;$$('.camlabel').forEach(x=>x.classList.remove('on'));l.classList.add('on');log(`🎬 CUT to ${c.name} camera`)};dirEl.appendChild(l)});
+
+let avatar=null,mixer=null,actions={},bones={},mats={},parts={};
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
+function box(w,h,d,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);return m}
+function sph(r,c,x=0,y=0,z=0,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),M(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m}
+new GLTFLoader().load('avatar-body.glb',g=>{
+ avatar=g.scene;scene.add(avatar);
+ avatar.traverse(o=>{if(o.isBone)bones[o.name]=o;
+  if(o.isMesh){o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>mats[m.name]=m)}});
+ mixer=new THREE.AnimationMixer(avatar);
+ g.animations.forEach(a=>actions[a.name]=mixer.clipAction(a));
+ play('Idle_Loop');buildParts();apply();mark();
+ log('Avatar loaded: 1 rig, '+g.animations.length+' shared clips. Man/woman = same skeleton.');
+ log('⏺ Recording event log (replay data, not video).');
+},undefined,e=>log('ERROR loading avatar-body.glb: '+e.message));
+function play(name){if(!actions[name])return;Object.values(actions).forEach(a=>a.fadeOut(.25));actions[name].reset().fadeIn(.25).play();log('▶ Animation: '+name)}
+$$('[data-anim]').forEach(b=>b.onclick=()=>play(b.dataset.anim));
+
+function attach(boneName,group){const b=bones[boneName];if(!b)return;group.userData.isPart=true;b.add(group);return group}
+function buildParts(){
+ // Face parts on Head bone (offsets tuned to mannequin head ~0.24m)
+ const head=new THREE.Group();parts.head=head;attach('Head',head);
+ parts.eyeL=sph(.018,0x111111,-.045,.02,.105);parts.eyeR=sph(.018,0x111111,.045,.02,.105);
+ parts.browL=box(.05,.012,.012,0x2b1c10,-.045,.065,.11);parts.browR=box(.05,.012,.012,0x2b1c10,.045,.065,.11);
+ parts.noseMesh=sph(.02,0xc68642,0,-.015,.12,0.8,1.3,0.9);
+ parts.mouthMesh=box(.055,.012,.01,0x8a4b3a,0,-.075,.105);
+ head.add(parts.eyeL,parts.eyeR,parts.browL,parts.browR,parts.noseMesh,parts.mouthMesh);
+ parts.beard=new THREE.Group();head.add(parts.beard);
+ parts.glasses=new THREE.Group();head.add(parts.glasses);
+ parts.hair=new THREE.Group();head.add(parts.hair);
+ parts.cap=new THREE.Group();head.add(parts.cap);
+ const spine=new THREE.Group();parts.spine=spine;attach('spine_02',spine);
+ parts.torso=new THREE.Group();spine.add(parts.torso);
+ parts.chain=new THREE.Group();spine.add(parts.chain);
+ parts.pack=new THREE.Group();spine.add(parts.pack);
+ const pelvis=new THREE.Group();parts.pelvis=pelvis;attach('pelvis',pelvis);
+}
+function clearGroup(g){while(g&&g.children.length)g.remove(g.children[0])}
+function apply(){
+ if(!avatar)return;
+ const s=state;
+ // height: mannequin ~1.8m at scale 1
+ const hScale=(s.heightIn*0.0254)/1.8;avatar.scale.setScalar(hScale);
+ // build morph via bone scales
+ const fat=1+s.build/100*0.55, mus=1+s.muscle/100*0.4;
+ const woman=s.body==='woman';
+ const setB=(n,x,y,z)=>{if(bones[n])bones[n].scale.set(x,y,z)};
+ setB('spine_01',fat*(woman?.88:1),1,fat);setB('spine_02',fat*mus*(woman?.9:1),1,fat);setB('spine_03',fat*mus*(woman?.86:1),1,fat);
+ setB('pelvis',fat*(woman?1.14:1),1,fat);
+ for(const side of['l','r']){setB('thigh_'+side,fat,1,fat);setB('upperarm_'+side,mus,1,mus);setB('clavicle_'+side,woman?.85:1,1,1)}
+ // face shape via head scale
+ const fs={classic:[1,1,1],round:[1.12,.92,1.05],square:[1.08,.95,1.1],long:[.9,1.14,.95],hero:[1.04,1.02,1.12]}[s.face];
+ setB('Head',fs[0],fs[1],fs[2]);
+ if(mats.M_Main)mats.M_Main.color.set(s.skin);
+ if(mats.M_Joints)mats.M_Joints.color.set(s.outfitColor);
+ if(parts.noseMesh){parts.noseMesh.material.color.set(s.skin);parts.noseMesh.scale.set(.8*s.nose/100,1.3*s.nose/100,.9)}
+ const es=s.eyesize/100;parts.eyeL?.scale.setScalar(es);parts.eyeR?.scale.setScalar(es);
+ if(parts.browL){parts.browL.position.y=.065+s.brow/100*.03;parts.browR.position.y=parts.browL.position.y;
+  parts.browL.rotation.z=-s.brow/100*.5;parts.browR.rotation.z=s.brow/100*.5;
+  parts.browL.material.color.set(s.hairColor);parts.browR.material.color.set(s.hairColor)}
+ if(parts.mouthMesh){parts.mouthMesh.scale.x=1+Math.abs(s.mouth)/100*.7;parts.mouthMesh.rotation.z=s.mouth/100*.12}
+ // beard
+ clearGroup(parts.beard);
+ if(s.beard!=='none'){const c=s.hairColor;
+  if(s.beard==='stubble')parts.beard.add(sph(.105,c,0,-.085,.045,0.95,0.75,0.9));
+  if(s.beard==='full')parts.beard.add(sph(.115,c,0,-.11,.05,1,1.15,.95));
+  if(s.beard==='goatee')parts.beard.add(sph(.05,c,0,-.12,.085,0.9,1.3,0.8));}
+ // glasses
+ clearGroup(parts.glasses);
+ if(s.glasses==='round'||s.glasses==='shades'){const c=s.glasses==='shades'?0x111111:0x333333;
+  parts.glasses.add(box(.075,.055,.012,c,-.048,.02,.115),box(.075,.055,.012,c,.048,.02,.115),box(.03,.01,.01,c,0,.03,.115))}
+ if(s.glasses==='visor'){const v=box(.19,.045,.02,0x00ff00,0,.025,.115);v.material.emissive=new THREE.Color(0x00ff00);v.material.emissiveIntensity=.7;parts.glasses.add(v)}
+ // hair
+ clearGroup(parts.hair);const hc=s.hairColor;
+ if(s.hair==='short')parts.hair.add(sph(.125,hc,0,.055,-.015,1,.82,1.02));
+ if(s.hair==='long'){parts.hair.add(sph(.13,hc,0,.05,-.02,1,.9,1.02),box(.24,.42,.09,hc,0,-.18,-.1))}
+ if(s.hair==='mohawk')parts.hair.add(box(.045,.16,.26,hc,0,.16,-.01));
+ if(s.hair==='bun')parts.hair.add(sph(.125,hc,0,.055,-.015,1,.82,1.02),sph(.06,hc,0,.15,-.09));
+ if(s.hair==='afro')parts.hair.add(sph(.17,hc,0,.09,-.01,1,.95,1));
+ // outfit torso shell
+ clearGroup(parts.torso);const oc=s.outfitColor;
+ const shell=(w,h,d,y,c=oc)=>{const m=sph(1,c,0,y,0,w/2,h/2,d/2);parts.torso.add(m);return m};
+ if(s.outfit==='tee')shell(.52,.62,.38,-.02);
+ if(s.outfit==='jacket'){shell(.46,.56,.34,0);parts.torso.add(box(.06,.5,.02,0xf5f5f5,0,0,.17))}
+ if(s.outfit==='suit'){shell(.44,.58,.32,0,0x1a2233);parts.torso.add(box(.14,.44,.02,0xffffff,0,.02,.165),box(.05,.4,.025,0xd43d2a,0,0,.175))}
+ if(s.outfit==='hoodie'){shell(.47,.56,.36,0);parts.torso.add(sph(.14,oc,0,.3,-.14,1,.8,.8),box(.2,.14,.03,oc,0,-.18,.18))}
+ if(s.outfit==='armor'){const a=shell(.5,.58,.38,0,0x2a3550);a.material.metalness=.6;a.material.roughness=.35;
+  const trim=box(.5,.05,.39,0x00ff00,0,.18,0);trim.material.emissive=new THREE.Color(0x00ff00);trim.material.emissiveIntensity=.6;parts.torso.add(trim)}
+ // accessories
+ clearGroup(parts.cap);clearGroup(parts.chain);clearGroup(parts.pack);
+ if(s.acc==='cap'){parts.cap.add(sph(.13,oc,0,.075,-.01,1,.62,1.02),box(.16,.02,.14,oc,0,.045,.16))}
+ if(s.acc==='chain'){const t=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,10,32),M(0xc0c0c0));t.position.set(0,.22,.1);t.rotation.x=1.1;parts.chain.add(t)}
+ if(s.acc==='backpack')parts.pack.add(box(.34,.44,.18,0x37474f,0,.02,-.27));
+ if(s.acc==='headphones'){parts.cap.add(box(.05,.13,.13,0x111111,-.125,.02,0),box(.05,.13,.13,0x111111,.125,.02,0),
+   (()=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.135,.016,8,24,Math.PI),M(0x111111));t.position.y=.03;return t})())}
+ mark();
+}
+$('#random').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)][0];
+ state.body=Math.random()<.5?'man':'woman';state.face=pick(TRAITS.faces);state.hair=pick(TRAITS.hairs);
+ state.outfit=pick(TRAITS.outfits);state.acc=pick(TRAITS.accs);state.beard=state.body==='man'?pick(TRAITS.beards):'none';
+ state.glasses=pick(TRAITS.glasses);state.build=Math.round(Math.random()*160-80);state.heightIn=60+Math.round(Math.random()*18);
+ $('#build').value=state.build;$('#height').value=state.heightIn;apply();log('🎲 Randomized a full avatar instantly.')};
+$('#save').onclick=()=>{localStorage.setItem('frii-avatar',JSON.stringify(state));
+ log(`💾 Avatar saved in ${((performance.now()-t0)/1000).toFixed(1)}s. Trait JSON ready for FriiMe account + multiplayer.`)};
+$('#load').onclick=()=>{const j=localStorage.getItem('frii-avatar');if(!j)return log('No saved avatar yet.');
+ Object.assign(state,JSON.parse(j));$('#height').value=state.heightIn;$('#build').value=state.build;apply();log('Loaded saved avatar.')};
+
+
+// Office of Frii World: back-office monitor wall (render-target feeds)
+const monitors=[];
+CAMS.forEach((c,i)=>{const rt=new THREE.WebGLRenderTarget(320,180);c.rt=rt;
+ const col=i%3,row=Math.floor(i/3);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(3.3,1.95,.12),new THREE.MeshStandardMaterial({color:0x111827,roughness:.4,metalness:.5}));
+ frame.position.set((col-1)*3.6,3.4-row*2.15,-8.6);scene.add(frame);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(3.05,1.72),new THREE.MeshBasicMaterial({map:rt.texture}));
+ scr.position.copy(frame.position);scr.position.z+=.07;scr.userData.cam=c;scene.add(scr);monitors.push(scr)});
+const officeSign=box(7,.5,.15,0x101a3f,0,5.9,-8.6);scene.add(officeSign);
+// giveaway booth placeholder + lounge props + sit points
+const booth=new THREE.Group();booth.position.set(5.2,0,-3.5);booth.rotation.y=-.6;
+booth.add(box(2.2,1.1,.8,0x8c52ff,0,.55,0),box(2.4,.15,1,0xffd54a,0,2.5,0),
+ box(.12,2.5,.12,0x333333,-1.05,1.25,0),box(.12,2.5,.12,0x333333,1.05,1.25,0),
+ sph(.32,0xffd54a,0,1.55,0));scene.add(booth);
+const lounge=new THREE.Group();lounge.visible=false;
+lounge.add(box(3,.7,1.1,0x5d4037,-3.6,.45,-2),box(3,.9,.3,0x5d4037,-3.6,.95,-2.5),
+ box(1.6,.12,.9,0x8d6e63,-3.6,.42,-.7),sph(.16,0xffffff,-3.9,.58,-.7),sph(.16,0xffffff,-3.3,.58,-.7));
+scene.add(lounge);
+const sitPoints=[];
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const m=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.5,16),
+ new THREE.MeshStandardMaterial({color:0x226ba8,roughness:.8}));
+ m.position.set(Math.sin(a)*3.4,.25,Math.cos(a)*3.4);scene.add(m);sitPoints.push(m)}
+
+const jail=new THREE.Group();jail.position.set(-16,0,6);jail.visible=false;
+jail.add(box(2.2,.15,2.2,0x222831,0,.07,0),box(2.2,.15,2.2,0x222831,0,2.6,0),box(2.2,2.6,.12,0x2c3442,0,1.3,-1.05));
+for(let i=0;i<7;i++)jail.add(box(.06,2.6,.06,0x9fb4d8,-.9+i*.3,1.3,1.05));
+jail.add(box(2.2,.1,.08,0x9fb4d8,0,2.2,1.05),box(2.2,.1,.08,0x9fb4d8,0,.5,1.05),box(1.6,.12,.5,0x5d4037,0,.45,-.7));
+scene.add(jail);
+// brig room shell + TV showing show feed (Bowl camera render target)
+const brigRoom=new THREE.Group();brigRoom.position.set(-16,0,6);
+brigRoom.add(box(6,.15,6,0x1a2233,0,-.07,0),box(6,3.4,.15,0x232f45,0,1.7,-3),box(.15,3.4,6,0x232f45,-3,1.7,0),box(.15,3.4,6,0x232f45,3,1.7,0));
+const brigTV=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.46),new THREE.MeshBasicMaterial({color:0x24d3ff}));
+brigTV.position.set(0,1.9,-2.9);brigRoom.add(brigTV);
+brigRoom.add(box(2.8,1.65,.08,0x111827,0,1.9,-2.96));
+scene.add(brigRoom);
+const bigCouch=new THREE.Group();bigCouch.visible=false;bigCouch.position.set(0,0,-4.6);
+bigCouch.add(box(6.4,.8,1.4,0x6a1b4d,0,.5,0),box(6.4,1.1,.35,0x6a1b4d,0,1.2,-.55),
+ box(.5,1.1,1.4,0x57153f,-3.2,.85,0),box(.5,1.1,1.4,0x57153f,3.2,.85,0));
+for(let i=0;i<5;i++)bigCouch.add(box(1.05,.18,1.1,[0xffd54a,0x24d3ff,0x00c853,0xff8f00,0x8c52ff][i],-2.4+i*1.2,.95,.05));
+scene.add(bigCouch);
+let mystery=false,jailed=false,avatarHome=new THREE.Vector3();
+document.addEventListener('click',e=>{
+ if(e.target.id==='mystery'){mystery=!mystery;sun.intensity=mystery?.55:2.2;scene.background.set(mystery?0x14081f:0x0d1430);
+  booth.visible=!mystery;log(mystery?'🔪 MYSTERY TIME — lights dim, props transform, clues out.':'🎉 Fiesta lights back up.')}
+ if(e.target.id==='accuse'&&avatar){jailed=true;jail.visible=true;avatarHome.copy(avatar.position);
+  avatar.position.set(-16,0,6);log('🚔 ACCUSED — teleported to the BRIG elsewhere in the spaceship. Innocent or not. TV feed + show audio pass through to the cell.')}
+ if(e.target.id==='release'&&avatar){jailed=false;avatar.position.copy(avatarHome);log('🔓 Host released the avatar from jail.')}});
+let boardMode='Frii Games loop';
+$$('[data-board]').forEach(b=>b.onclick=()=>{boardMode=b.dataset.board;log('📺 Big board → '+boardMode+(boardMode==='Giveaway booth'?' (booth highlighted)':''));booth.scale.setScalar(boardMode==='Giveaway booth'?1.25:1)});
+$$('[data-scene]').forEach(b=>b.onclick=()=>{const v=b.dataset.scene;lounge.visible=(v==='lounge'||v==='living');bigCouch.visible=(v==='fiesta');jail.visible=(v==='fiesta'||jailed);
+ floor.material.color.set(v==='field'?0x101a3f:v==='lounge'?0x2a1a3f:0x3e2723);
+ log('🎬 Scene preset → '+v+(v==='living'?' (coffee table, cozy seats, host room)':v==='lounge'?' (VIP lounge)':' (game field)'))});
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();
+ const mouse=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ const rc=new THREE.Raycaster();rc.setFromCamera(mouse,mainCam.cam);
+ const hit=rc.intersectObjects(monitors)[0];
+ if(hit){gridMode=false;mainCam=hit.object.userData.cam;log('🖥 Office monitor clicked → '+mainCam.name+' feed fullscreen. Back to grid returns.')}});
+let rtTick=0; if(CAMS[1].rt)brigTV.material.map=CAMS[1].rt.texture,brigTV.material.color.set(0xffffff);
+const clock=new THREE.Clock();
+function resize(){const w=$('#main').clientWidth,h=$('#main').clientHeight;renderer.setSize(w,h);
+ mainCam.cam.aspect=w/h;mainCam.cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);mixer?.update(dt);
+ if(avatar)avatar.rotation.y+=dt*.25;
+ // director strip: 6 viewports across top of main canvas? render into director via scissor on same renderer overlay trick:
+ resize();
+ const w=renderer.domElement.width/devicePixelRatio,h=renderer.domElement.height/devicePixelRatio;
+ if((rtTick++%6)===0){const c=CAMS[rtTick%CAMS.length];if(c.rt){c.cam.aspect=320/180;c.cam.updateProjectionMatrix();
+  renderer.setRenderTarget(c.rt);renderer.setScissorTest(false);renderer.render(scene,c.cam);renderer.setRenderTarget(null)}}
+ camLEDs.forEach((led,i)=>led.material.color.setHex((performance.now()/600+i)%2<1?0xff2222:0x550000));
+ if(gridMode){renderer.setScissorTest(true);const cols=3,rows=2,tw2=w/cols,th2=h/rows;
+  CAMS.forEach((c,i)=>{c.cam.aspect=tw2/th2;c.cam.updateProjectionMatrix();
+   const x=(i%cols)*tw2,y=h-(Math.floor(i/cols)+1)*th2;
+   renderer.setViewport(x,y,tw2,th2);renderer.setScissor(x,y,tw2,th2);renderer.render(scene,c.cam)});
+  renderer.setScissorTest(false);return}
+ renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.render(scene,mainCam.cam);
+ // director tiles drawn in top 150px band of a second pass using scissor (labels are HTML above)
+ if(rtTick%3)return; const dw=$('#main').clientWidth,dh=150,tw=dw/CAMS.length;
+ renderer.setScissorTest(true);
+ CAMS.forEach((c,i)=>{c.cam.aspect=tw/dh;c.cam.updateProjectionMatrix();
+  renderer.setViewport(i*tw,h-dh,tw,dh);renderer.setScissor(i*tw,h-dh,tw,dh);renderer.render(scene,c.cam)});
+ renderer.setScissorTest(false);
+}
+frame();mark();
+</script></body></html>
