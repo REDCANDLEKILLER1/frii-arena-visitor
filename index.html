@@ -19,7 +19,7 @@
  document.addEventListener('DOMContentLoaded',function(){
   log('DOM ready');
   var btn=document.createElement('button');btn.id='friiLogBtn';btn.textContent='LOG';
-  btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:200000;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid #24d3ff;background:#08111de6;color:#eff4ff;font:700 15px system-ui';
+  btn.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:200000;min-height:36px;padding:6px 14px;border-radius:12px;border:1px solid #24d3ff;background:#08111de6;color:#eff4ff;font:700 13px system-ui';
   var panel=document.createElement('div');panel.id='friiLogPanel';
   panel.style.cssText='display:none;position:fixed;inset:8% 4%;z-index:200001;background:#050b16f5;border:1px solid #24d3ff;border-radius:16px;padding:16px;color:#d8f4ff';
   panel.innerHTML='<div style="display:flex;gap:10px;margin-bottom:10px"><button id="friiLogCopy" style="flex:1;min-height:52px;font:700 16px system-ui;border-radius:12px;background:#00ff00;border:0">COPY LOG</button><button id="friiLogClose" style="flex:1;min-height:52px;font:700 16px system-ui;border-radius:12px">CLOSE</button></div><pre id="friiLogText" style="white-space:pre-wrap;word-break:break-word;overflow:auto;height:calc(100% - 70px);font:12px monospace;margin:0"></pre>';
@@ -97,47 +97,47 @@ body>canvas,#hud{inset:auto;top:var(--arena-top);left:var(--arena-left);width:va
 /* Michael 2026-12-24: controls shrunk to thumb size (doubled set swallowed screen). */
 @media(pointer:coarse),(max-width:900px){
  #tools{flex-direction:column;align-items:flex-end;gap:10px}
- #tools button,#ytToggle{min-height:64px;min-width:104px;padding:12px 16px;font-size:16px;border-radius:14px;background:#112030b8}
- #stick{width:min(150px,42vw);height:min(150px,42vw);left:calc(10px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));background:#15263b45;border-width:3px}
- #knob{width:min(68px,19vw);height:min(68px,19vw);left:calc(50% - min(34px,9.5vw));top:calc(50% - min(34px,9.5vw));background:#789cb873}
- #run{width:min(104px,30vw);height:min(104px,30vw);right:calc(12px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));font-size:17px;background:#112030b8;border-radius:50%}
+ #tools button,#ytToggle{min-height:72px;min-width:112px;padding:12px 16px;font-size:16px;border-radius:14px;background:#112030b8}
+ #stick{width:min(175px,48vw);height:min(175px,48vw);left:calc(10px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));background:#15263b45;border-width:3px}
+ #knob{width:min(78px,21vw);height:min(78px,21vw);left:calc(50% - min(39px,10.5vw));top:calc(50% - min(39px,10.5vw));background:#789cb873}
+ #run{width:min(120px,34vw);height:min(120px,34vw);right:calc(12px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));font-size:17px;background:#112030b8;border-radius:50%}
  #ytPanel{top:calc(var(--arena-top) + 88px + env(safe-area-inset-top));width:min(92vw,400px);gap:10px;padding:14px;max-height:calc(var(--arena-height) - 106px - env(safe-area-inset-bottom))}
  #ytPanel button,#ytUrl{min-height:60px;font-size:16px;border-radius:12px}
  #ytPanel .row{gap:14px}
  #liftPanel button{min-height:56px;min-width:56px;padding:12px 16px;font-size:16px;border-radius:12px}
  #hint{width:min(36vw,300px);font-size:13px}
  #fsStatus{top:calc(88px + env(safe-area-inset-top));font-size:14px}
- #sitBtn{min-width:104px!important;min-height:56px!important;font-size:18px!important;bottom:calc(150px + env(safe-area-inset-bottom))!important}
+ #sitBtn{min-width:120px!important;min-height:64px!important;font-size:18px!important;bottom:calc(166px + env(safe-area-inset-bottom))!important}
 }
 @media(orientation:landscape) and (max-height:520px){
  #tools{flex-direction:row;align-items:flex-start;gap:10px}
- #tools button,#ytToggle{min-height:56px;min-width:96px;padding:10px 14px;font-size:15px}
- #stick{width:min(128px,36vh);height:min(128px,36vh);left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
- #knob{width:min(58px,17vh);height:min(58px,17vh);left:calc(50% - min(29px,8.5vh));top:calc(50% - min(29px,8.5vh))}
- #run{width:min(92px,26vh);height:min(92px,26vh);right:calc(12px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));font-size:15px}
+ #tools button,#ytToggle{min-height:64px;min-width:104px;padding:10px 14px;font-size:15px}
+ #stick{width:min(150px,42vh);height:min(150px,42vh);left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
+ #knob{width:min(68px,19vh);height:min(68px,19vh);left:calc(50% - min(34px,9.5vh));top:calc(50% - min(34px,9.5vh))}
+ #run{width:min(104px,30vh);height:min(104px,30vh);right:calc(12px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));font-size:15px}
  #ytPanel{top:calc(var(--arena-top) + 76px + env(safe-area-inset-top));width:min(62vw,480px);max-height:calc(var(--arena-height) - 90px - env(safe-area-inset-bottom))}
  #ytPanel button,#ytUrl{min-height:52px;font-size:15px}
  #liftPanel button{min-height:52px;min-width:52px;font-size:15px}
  #hint{width:min(30vw,360px);font-size:12px}
  #fsStatus{top:calc(76px + env(safe-area-inset-top))}
- #sitBtn{min-width:96px!important;min-height:52px!important;font-size:16px!important;bottom:calc(122px + env(safe-area-inset-bottom))!important}
+ #sitBtn{min-width:104px!important;min-height:56px!important;font-size:16px!important;bottom:calc(134px + env(safe-area-inset-bottom))!important}
 }
 
 /* iOS Safari: doubled Android controls overwhelm iPhone viewport; cap via vmin. Android unchanged. */
-html.ios #tools button,html.ios #ytToggle{min-height:58px;min-width:96px;padding:10px 12px;font-size:15px;border-radius:12px}
-html.ios #stick{width:clamp(118px,36vmin,138px);height:clamp(118px,36vmin,138px)}
-html.ios #knob{width:clamp(54px,16vmin,62px);height:clamp(54px,16vmin,62px);left:calc(50% - clamp(27px,8vmin,31px));top:calc(50% - clamp(27px,8vmin,31px))}
-html.ios #run{width:clamp(88px,26vmin,96px);height:clamp(88px,26vmin,96px);font-size:16px}
+html.ios #tools button,html.ios #ytToggle{min-height:64px;min-width:96px;padding:10px 12px;font-size:15px;border-radius:12px}
+html.ios #stick{width:clamp(130px,40vmin,152px);height:clamp(130px,40vmin,152px)}
+html.ios #knob{width:clamp(58px,18vmin,68px);height:clamp(58px,18vmin,68px);left:calc(50% - clamp(29px,9vmin,34px));top:calc(50% - clamp(29px,9vmin,34px))}
+html.ios #run{width:clamp(96px,28vmin,106px);height:clamp(96px,28vmin,106px);font-size:16px}
 html.ios #sitBtn{min-width:96px!important;min-height:52px!important;font-size:16px!important;bottom:calc(142px + env(safe-area-inset-bottom))!important}
 html.ios #ytPanel{top:calc(var(--arena-top) + 88px + env(safe-area-inset-top));width:min(88vw,360px);max-height:calc(100dvh - 104px - env(safe-area-inset-bottom))}
 html.ios #ytPanel button,html.ios #ytUrl{min-height:60px;font-size:16px}
 html.ios #liftPanel button{min-height:56px;min-width:56px;font-size:16px}
 html.ios #fsStatus{top:calc(88px + env(safe-area-inset-top));font-size:14px}
 @media(orientation:landscape) and (max-height:520px){
- html.ios #tools button,html.ios #ytToggle{min-height:52px;min-width:88px;padding:8px 10px;font-size:14px}
- html.ios #stick{width:clamp(100px,32vmin,116px);height:clamp(100px,32vmin,116px)}
+ html.ios #tools button,html.ios #ytToggle{min-height:56px;min-width:88px;padding:8px 10px;font-size:14px}
+ html.ios #stick{width:clamp(112px,36vmin,130px);height:clamp(112px,36vmin,130px)}
  html.ios #knob{width:clamp(46px,14vmin,52px);height:clamp(46px,14vmin,52px);left:calc(50% - clamp(23px,7vmin,26px));top:calc(50% - clamp(23px,7vmin,26px))}
- html.ios #run{width:clamp(76px,24vmin,84px);height:clamp(76px,24vmin,84px);font-size:14px}
+ html.ios #run{width:clamp(84px,26vmin,92px);height:clamp(84px,26vmin,92px);font-size:14px}
  html.ios #sitBtn{min-width:88px!important;min-height:48px!important;font-size:15px!important;bottom:calc(114px + env(safe-area-inset-bottom))!important}
  html.ios #ytPanel{top:calc(var(--arena-top) + 76px + env(safe-area-inset-top));max-height:calc(100dvh - 88px - env(safe-area-inset-bottom))}
  html.ios #ytPanel button,html.ios #ytUrl{min-height:52px;font-size:15px}
@@ -5498,7 +5498,7 @@ function updateYTScreen(){
  const orbitGroup=new Group(); scene.add(orbitGroup);
  function texFrom(url,srgb){const img=new Image();const t=new CanvasTexture(img);if(srgb)t.colorSpace=SRGBColorSpace;img.onload=()=>{t.needsUpdate=true};img.src=url;return t}
  // Stars
- {const n=2500,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const r=17000,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=r*Math.cos(ph);pos[i*3+2]=r*Math.sin(ph)*Math.sin(th)}const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(pos,3));orbitGroup.add(new Points(g,new PointsMaterial({color:0xcfe8ff,size:28,sizeAttenuation:true})))}
+ {const n=900,stars=new InstancedMesh(new SphereGeometry(24,6,5),new MeshBasicMaterial({color:0xcfe8ff}),n),d=new Object3D();for(let i=0;i<n;i++){const r=17000,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);d.position.set(r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th));d.updateMatrix();stars.setMatrixAt(i,d.matrix)}orbitGroup.add(stars)}
  // Earth + clouds + atmosphere, Moon: separate non-intersecting orbital paths around ship, >2000ft clearance
  const earth=new Mesh(new SphereGeometry(2600,48,32),new MeshStandardMaterial({map:texFrom('earth.jpg',1),roughness:1,metalness:0}));
  const clouds=new Mesh(new SphereGeometry(2635,48,32),new MeshBasicMaterial({map:texFrom('clouds.png',1),transparent:true,opacity:.5,blending:AdditiveBlending,depthWrite:false}));
