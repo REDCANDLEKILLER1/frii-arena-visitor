@@ -4637,7 +4637,7 @@ vipMarble.onBeforeCompile=shader=>{shader.uniforms.friiReflectionMatrix=vipRefle
  }}
  #include <opaque_fragment>`);};vipMarble.customProgramCacheKey=()=> 'frii_v6_vip_planar';
 const vipWall=mat('FRII_VIP_WARM_STONE',0xd3d0c8,.7,.05,8);const vipCeil=mat('FRII_VIP_CEILING',0xdeddd7,.85,0,8);architecturalLighting(vipWall);architecturalLighting(vipCeil);
-const vipGlass=new MeshStandardMaterial({color:0xdcecf4,roughness:.16,metalness:.02,transparent:true,opacity:.12,depthWrite:false,side:DoubleSide,envMapIntensity:.48});vipGlass.name='FRII_VIP_PANORAMIC_GLASS';
+const vipGlass=new MeshStandardMaterial({color:0xdcecf4,roughness:.16,metalness:.02,transparent:true,opacity:.18,depthWrite:false,side:DoubleSide,envMapIntensity:.48});vipGlass.name='FRII_VIP_PANORAMIC_GLASS';
 // Deck connects to existing upper end crosswalk, with side passages to rear corridor.
 slab(-193,193,378,436,88,vipMarble,1.5);walkable(-193,193,378,436,88,'vip deck');
 slab(-193,193,378,436,108.6,vipCeil,.6);
@@ -4850,15 +4850,15 @@ for(const [y,start] of v12BridgeFloors){
  if(y>88){slab(125,141,start,464,y+12.6,vipCeil,.6);B2(8,.15,.8,133,y+11.85,(start+464)/2,vipWarm);}
 }
 const shaftMin=-24,shaftMax=v12PentY+12;
-wall(.65,shaftMax-shaftMin,12.5,126.5,(shaftMax+shaftMin)/2,470.1,vipWall);
-wall(.65,shaftMax-shaftMin,12.5,139.5,(shaftMax+shaftMin)/2,470.1,vipWall);
-wall(13.65,shaftMax-shaftMin,.65,133,(shaftMax+shaftMin)/2,476.2,vipWall);
+wall(.65,shaftMax-shaftMin,12.5,126.5,(shaftMax+shaftMin)/2,470.1,vipGlass);
+wall(.65,shaftMax-shaftMin,12.5,139.5,(shaftMax+shaftMin)/2,470.1,vipGlass);
+wall(13.65,shaftMax-shaftMin,.65,133,(shaftMax+shaftMin)/2,476.2,vipGlass);
 let gapStart=shaftMin;
 for(let y of [...liftFloors].sort((a,b)=>a-b)){
- if(y>gapStart)wall(13,y-gapStart,.65,133,(gapStart+y)/2,464.35,vipWall);
+ if(y>gapStart)wall(13,y-gapStart,.65,133,(gapStart+y)/2,464.35,vipGlass);
  gapStart=y+9;
 }
-if(shaftMax>gapStart)wall(13,shaftMax-gapStart,.65,133,(shaftMax+gapStart)/2,464.35,vipWall);
+if(shaftMax>gapStart)wall(13,shaftMax-gapStart,.65,133,(shaftMax+gapStart)/2,464.35,vipGlass);
 slab(126.2,139.8,464,476.5,shaftMax,vipCeil,.6);
 for(const [i,y] of liftFloors.entries()){
  wall(3,9,.7,128,y+4.5,464.35,F2.SATIN_ALUMINUM);wall(3,9,.7,138,y+4.5,464.35,F2.SATIN_ALUMINUM);
@@ -5179,6 +5179,36 @@ const liftCabinBounds=[[127.85,128.15,0,9.3,464.5,475.5],[137.85,138.15,0,9.3,46
 // Landing doors have dynamic solid interlocks. A floor's doors can open only when car is level there.
 const liftDoors=liftFloors.map((y,i)=>{const g=new Group();scene.add(g);g.position.set(liftX,y,liftDoorZ+.15);liftBox(g,10.85,.22,.24,0,8.98,-.17,liftGold);liftBox(g,10.85,.18,.24,0,-.02,-.17,liftGold);liftBox(g,.24,8.95,.24,-5.17,4.45,-.17,liftGold);liftBox(g,.24,8.95,.24,5.17,4.45,-.17,liftGold);liftBox(g,9.4,.12,.18,0,8.2,.03,liftGlow);let left=liftBox(g,3.65,8.9,.32,-1.825,4.45,0,liftSteel),right=liftBox(g,3.65,8.9,.32,1.825,4.45,0,liftSteel);liftDoorDress(left,-.18,-.19);liftDoorDress(right,-.18,-.19);let b=[129.35,136.65,y,y+9,463.85,464.5];solids.push(b);return {g,left,right,b,y,i};});
 
+
+// Glass elevator: transparent shaft + cab, metal corners/frame. Collision solids untouched.
+const liftGlass=new MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.18,roughness:.06,metalness:0,depthWrite:false,side:2,envMapIntensity:1.2});
+liftGlass.name='Lift glass';
+for(const m of [liftWall,liftWood,liftMirror]){m.transparent=true;m.opacity=.18;m.depthWrite=false;m.color&&m.color.set(0xbfe6ff);if('map' in m)m.map=null;m.needsUpdate=true;}
+liftCabinLeft.material=liftGlass;liftCabinRight.material=liftGlass;
+for(const d of liftDoors){d.left.material=liftGlass;d.right.material=liftGlass;
+ for(const leaf of [d.left,d.right])for(const c of leaf.children)if(c.material===liftMirror)c.material=liftGlass;}
+for(const c of liftCabinLeft.children.concat(liftCabinRight.children))if(c.material===liftMirror)c.material=liftGlass;
+// Shaft walls -> glass (identify by exact shaft geometry/position), solids stay.
+scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;
+ const p=o.geometry.parameters,w=p.width,h=p.height,d=p.depth;
+ const side=Math.abs(w-.65)<.01&&Math.abs(d-12.5)<.01&&h>200&&(Math.abs(o.position.x-126.5)<.1||Math.abs(o.position.x-139.5)<.1);
+ const back=Math.abs(w-13.65)<.01&&Math.abs(d-.65)<.01&&h>200&&Math.abs(o.position.z-476.2)<.1;
+ const front=Math.abs(w-13)<.01&&Math.abs(d-.65)<.01&&Math.abs(o.position.x-133)<.1&&Math.abs(o.position.z-464.35)<.1;
+ if(side||back||front){o.material=liftGlass;o.renderOrder=5;}});
+// Metal corner posts, header and per-floor rails around the glass shaft.
+{const y0=-24,y1=276,hh=y1-y0,yc=(y0+y1)/2;
+ for(const x of [126.5,139.5])for(const z of [464.35,476.2])liftBox(scene,.55,hh,.55,x,yc,z,liftSteel);
+ liftBox(scene,13.6,.8,.8,133,y1,464.35,liftGold);liftBox(scene,13.6,.8,.8,133,y1,476.2,liftGold);
+ liftBox(scene,.8,.8,12.6,126.5,y1,470.3,liftGold);liftBox(scene,.8,.8,12.6,139.5,y1,470.3,liftGold);
+ for(const y of liftFloors){liftBox(scene,13.2,.28,.28,133,y+9.3,464.35,liftSteel);
+  liftBox(scene,.28,.28,12.4,126.5,y+9.3,470.3,liftSteel);liftBox(scene,.28,.28,12.4,139.5,y+9.3,470.3,liftSteel);}
+ // Cab corner posts + rails (ride with the car).
+ for(const x of [-5,5])for(const z of [-5.35,5.45])liftBox(liftCar,.34,9.3,.34,x,4.65,z,liftSteel);
+ liftBox(liftCar,10.3,.34,.34,0,9.35,-5.35,liftGold);liftBox(liftCar,10.3,.34,.34,0,9.35,5.45,liftGold);
+ liftBox(liftCar,.34,.34,11,-5,9.35,0,liftGold);liftBox(liftCar,.34,.34,11,5,9.35,0,liftGold);
+ liftBox(liftCar,10.3,.2,.2,0,3.2,5.45,liftSteel);
+ for(const x of [-5,5])liftBox(liftCar,.2,.2,11,x,3.2,0,liftSteel);
+}
 const liftControls=[],liftCallPanels=[];
 const liftButtonIdle=new MeshStandardMaterial({color:0x514433,metalness:.75,roughness:.25});
 const liftButtonLit=new MeshStandardMaterial({color:0x9bffb7,metalness:.3,roughness:.25,emissive:0x00ff00,emissiveIntensity:.65});
@@ -5206,7 +5236,7 @@ function liftPick(nx,ny){camera.updateMatrixWorld(true);scene.updateMatrixWorld(
  return best;
 }
 function liftPress(nx,ny){const c=liftPick(nx,ny);return !!(c&&c.action());}
-function liftVisibility(){const p=camera.position;const near=Math.abs(p.x-liftX)<85&&Math.abs(p.z-liftCarZ)<85;liftCar.visible=near&&Math.abs(p.y-liftY)<30;for(const d of liftDoors){let detail=near&&Math.abs(p.y-d.y)<30;for(const leaf of [d.left,d.right])for(const child of leaf.children)child.visible=detail;for(const child of d.g.children)if(child!==d.left&&child!==d.right)child.visible=detail;liftCallPanels[d.i].visible=detail;}}
+function liftVisibility(){const p=camera.position;const near=Math.abs(p.x-liftX)<170&&Math.abs(p.z-liftCarZ)<170;liftCar.visible=near&&Math.abs(p.y-liftY)<90;for(const d of liftDoors){let detail=near&&Math.abs(p.y-d.y)<30;for(const leaf of [d.left,d.right])for(const child of leaf.children)child.visible=detail;for(const child of d.g.children)if(child!==d.left&&child!==d.right)child.visible=detail;liftCallPanels[d.i].visible=detail;}}
 function liftUpdateControls(){for(const c of liftControls){let i=Number(c.id.replace(/\D/g,''));let lit=c.id.startsWith('call')?(liftTarget===i&&liftState!=='idleClosed'):(liftTarget===i&&liftState!=='open'&&liftState!=='idleClosed');c.indicator.material=lit?liftButtonLit:liftButtonIdle;}}
 let liftY=0,liftAt=0,liftTarget=0,liftState='open',liftOpen=1,liftRider=false,liftFrom=0,liftTime=0,liftDuration=0,liftTripCount=0,liftIdleTime=0;
 walkable(128.1,137.9,464,475.35,()=>liftY,'elevator cabin');
@@ -5407,7 +5437,7 @@ function updateYTScreen(){
  }
 }
 
-var last=performance.now(),frames=0,secs=0,fps=0;function animate(now2){requestAnimationFrame(animate);let raw=(now2-last)/1e3,dt2=Math.max(0,Math.min(.05,raw));liftTick(dt2);if(last=now2,mode==="orbit"){let r=orbitR,cy=viewName==="lab"?1.6:viewName==="facade"?103:75,cz=viewName==="facade"?475:0;camera.position.set(Math.sin(orbitA)*Math.cos(orbitE)*r,cy+Math.sin(orbitE)*r,cz+Math.cos(orbitA)*Math.cos(orbitE)*r),camera.lookAt(0,viewName==="lab"?1:cy-12,cz)}else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,l=Math.max(1,Math.hypot(f,side));run=!!(keys.ShiftLeft||keys.ShiftRight||touchRun);let speed=run?D.sprint:D.walk,dx=(Math.sin(-yaw)*f+Math.cos(yaw)*side)/l,dz=(-Math.cos(yaw)*f+Math.sin(-yaw)*side)/l,travel=introDone?move(dx*speed*dt2,dz*speed*dt2):0;phase+=travel*(2*Math.PI)/(run?9:5);let motion=travel>.001?(Math.abs(player.y-v9PrevY)>.02?'Fast_Stair_Climb':run?'RunFast':'Walking'):'Idle_11';if(mode==='third')v9Pose(motion,dt2*(run?1.05:1));v9PrevY=player.y;hero.root.rotation.y=travel>.001?Math.atan2(-dx,-dz):yaw;let target=player.clone().add(V(0,5.83,0)),dir=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));if(mode==="first")camera.position.copy(target),camera.lookAt(target.clone().add(dir));else{let wanted=target.clone().addScaledVector(dir,-dist);wanted.y+=3;let p2=target.clone();for(let i=1;i<=18;i++){let q=target.clone().lerp(wanted,i/18);if(blocked(q.x,q.y-3,q.z,.3))break;p2=q}camera.position.copy(p2),camera.lookAt(target.clone().addScaledVector(dir,8))}}let introHero=introCamera(now2);hero.root.position.copy(player),hero.root.visible=introHero||mode==="third",updateSeats(camera.position,high),updateV7Furniture(camera.position,high),liftVisibility(),scene.children.forEach(o=>{if(o.userData?.friiLabel?.startsWith("VIP ")||v12Labels.includes(o))o.visible=high||o.position.distanceTo(camera.position)<180}),arenaLighting.value=viewName==="lab"?0:1,renderer.info.autoReset=!1,updateCinemaBounce(now2),renderVIPReflection(now2),updateYTScreen(),renderer.info.reset(),high&&!arenaYTActive&&viewName!=="lab"&&renderer.capabilities.isWebGL2?cinematicRenderer().render():renderer.render(viewName==="lab"?labScene:scene,camera),sampleTest(now2,raw*1e3),void 0}
+var last=performance.now(),frames=0,secs=0,fps=0;function animate(now2){window.__friiArena={get player(){return player},get mode(){return mode},setMode(m){mode=m},teleport(x,y,z,yawIn,pitchIn){player.set(x,y,z);if(yawIn!==undefined)yaw=yawIn;if(pitchIn!==undefined)pitch=pitchIn;},get liftY(){return liftY}};requestAnimationFrame(animate);let raw=(now2-last)/1e3,dt2=Math.max(0,Math.min(.05,raw));liftTick(dt2);if(last=now2,mode==="orbit"){let r=orbitR,cy=viewName==="lab"?1.6:viewName==="facade"?103:75,cz=viewName==="facade"?475:0;camera.position.set(Math.sin(orbitA)*Math.cos(orbitE)*r,cy+Math.sin(orbitE)*r,cz+Math.cos(orbitA)*Math.cos(orbitE)*r),camera.lookAt(0,viewName==="lab"?1:cy-12,cz)}else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,l=Math.max(1,Math.hypot(f,side));run=!!(keys.ShiftLeft||keys.ShiftRight||touchRun);let speed=run?D.sprint:D.walk,dx=(Math.sin(-yaw)*f+Math.cos(yaw)*side)/l,dz=(-Math.cos(yaw)*f+Math.sin(-yaw)*side)/l,travel=introDone?move(dx*speed*dt2,dz*speed*dt2):0;phase+=travel*(2*Math.PI)/(run?9:5);let motion=travel>.001?(run?'RunFast':'Walking'):'Idle_11'/*stairs: walk/run upright, no ladder climb*/;if(mode==='third')v9Pose(motion,dt2*(run?1.05:1));v9PrevY=player.y;hero.root.rotation.y=travel>.001?Math.atan2(-dx,-dz):yaw;let target=player.clone().add(V(0,5.83,0)),dir=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));if(mode==="first")camera.position.copy(target),camera.lookAt(target.clone().add(dir));else{let wanted=target.clone().addScaledVector(dir,-dist);wanted.y+=3;let p2=target.clone();for(let i=1;i<=18;i++){let q=target.clone().lerp(wanted,i/18);if(blocked(q.x,q.y-3,q.z,.3))break;p2=q}camera.position.copy(p2),camera.lookAt(target.clone().addScaledVector(dir,8))}}let introHero=introCamera(now2);hero.root.position.copy(player),hero.root.visible=introHero||mode==="third",updateSeats(camera.position,high),updateV7Furniture(camera.position,high),liftVisibility(),scene.children.forEach(o=>{if(o.userData?.friiLabel?.startsWith("VIP ")||v12Labels.includes(o))o.visible=high||o.position.distanceTo(camera.position)<180}),arenaLighting.value=viewName==="lab"?0:1,renderer.info.autoReset=!1,updateCinemaBounce(now2),renderVIPReflection(now2),updateYTScreen(),renderer.info.reset(),high&&!arenaYTActive&&viewName!=="lab"&&renderer.capabilities.isWebGL2?cinematicRenderer().render():renderer.render(viewName==="lab"?labScene:scene,camera),sampleTest(now2,raw*1e3),void 0}
 // V12.3: fit the visible browser viewport in both orientations, with genuine browser fullscreen.
 // Fullscreen covers the entire document so the 3D canvas, depth-composited YouTube
 // surface, HUD and elevator panel remain in the same coordinate system.
