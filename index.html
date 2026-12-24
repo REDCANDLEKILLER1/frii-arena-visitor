@@ -3,6 +3,49 @@
 <head><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Frii Arena"><meta name="theme-color" content="#070b1a">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FriiWorld Arena | V12.3 Fullscreen</title>
+<script>
+/* Frii debug log + boot watchdog (installed first, before arena module) */
+(function(){
+ var lines=[],t0=Date.now();
+ function log(m){var l='['+((Date.now()-t0)/1000).toFixed(1)+'s] '+m;lines.push(l);if(lines.length>200)lines.shift();var el=document.getElementById('friiLogText');if(el)el.textContent=lines.join('\n');}
+ window.__friiLog=log;
+ log('boot: '+navigator.userAgent);
+ log('display-mode standalone='+matchMedia('(display-mode: standalone)').matches+' fullscreen='+matchMedia('(display-mode: fullscreen)').matches+' navigator.standalone='+navigator.standalone+' installedFlag='+(function(){try{return localStorage.getItem('friiInstalled')}catch(e){return 'err'}})());
+ addEventListener('error',function(e){log('ERROR: '+(e.message||e.type)+' @ '+(e.filename||'')+':'+(e.lineno||''));showBtn(true);});
+ addEventListener('unhandledrejection',function(e){log('REJECT: '+((e.reason&&e.reason.message)||e.reason));showBtn(true);});
+ var oc=console.error.bind(console);console.error=function(){log('console.error: '+[].join.call(arguments,' '));oc.apply(null,arguments);};
+ var ow=console.warn.bind(console);console.warn=function(){log('console.warn: '+[].join.call(arguments,' '));ow.apply(null,arguments);};
+ function showBtn(alert){var b=document.getElementById('friiLogBtn');if(b&&alert)b.style.background='#7a1020';}
+ document.addEventListener('DOMContentLoaded',function(){
+  log('DOM ready');
+  var btn=document.createElement('button');btn.id='friiLogBtn';btn.textContent='LOG';
+  btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:200000;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid #24d3ff;background:#08111de6;color:#eff4ff;font:700 15px system-ui';
+  var panel=document.createElement('div');panel.id='friiLogPanel';
+  panel.style.cssText='display:none;position:fixed;inset:8% 4%;z-index:200001;background:#050b16f5;border:1px solid #24d3ff;border-radius:16px;padding:16px;color:#d8f4ff';
+  panel.innerHTML='<div style="display:flex;gap:10px;margin-bottom:10px"><button id="friiLogCopy" style="flex:1;min-height:52px;font:700 16px system-ui;border-radius:12px;background:#00ff00;border:0">COPY LOG</button><button id="friiLogClose" style="flex:1;min-height:52px;font:700 16px system-ui;border-radius:12px">CLOSE</button></div><pre id="friiLogText" style="white-space:pre-wrap;word-break:break-word;overflow:auto;height:calc(100% - 70px);font:12px monospace;margin:0"></pre>';
+  document.body.appendChild(btn);document.body.appendChild(panel);
+  document.getElementById('friiLogText').textContent=lines.join('\n');
+  btn.onclick=function(){panel.style.display='block';document.getElementById('friiLogText').textContent=lines.join('\n');};
+  document.getElementById('friiLogClose').onclick=function(){panel.style.display='none';};
+  document.getElementById('friiLogCopy').onclick=function(){var t=lines.join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){log('log copied');});};
+  // Real boot progress from arena milestones
+  var bar=document.createElement('div');bar.id='friiBootBar';
+  bar.style.cssText='position:fixed;left:14px;top:64px;width:min(320px,70vw);height:10px;z-index:150000;background:#0d1430;border:1px solid #26d4ff;border-radius:6px;overflow:hidden';
+  bar.innerHTML='<div id="friiBootFill" style="height:100%;width:15%;background:#00ff00;transition:width .4s"></div>';
+  document.body.appendChild(bar);
+  var lastStage='';
+  var iv=setInterval(function(){
+   var ld=document.getElementById('loading'),fill=document.getElementById('friiBootFill');
+   var stage=ld?ld.textContent:'';
+   if(stage&&stage!==lastStage){lastStage=stage;log('stage: '+stage);}
+   if(fill)fill.style.width=/Preparing/.test(stage)?'65%':/Loading/.test(stage)?'35%':'85%';
+   if(window.__friiReady){log('ARENA READY first frame');clearInterval(iv);if(fill)fill.style.width='100%';setTimeout(function(){bar.remove();},1200);}
+  },500);
+  setTimeout(function(){if(!window.__friiReady){log('WATCHDOG: arena not ready after 25s — tap LOG, copy, send to Remy');showBtn(true);btn.textContent='LOG ⚠';}},25000);
+ });
+})();
+</script>
+
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#07101c;color:#e9f4ff;font:13px system-ui,sans-serif;touch-action:none}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}#head{position:absolute;top:14px;left:14px;padding:13px 16px;background:#08111de6;border:1px solid #43576b;border-radius:12px;backdrop-filter:blur(10px);max-width:calc(100vw - 28px)}b{letter-spacing:.16em;color:#edc57b}#stats{font:11px monospace;color:#a3c7dc;margin-top:8px}#tools{position:absolute;top:14px;right:14px;display:flex;flex-wrap:wrap;gap:7px;justify-content:end;max-width:50%;pointer-events:auto}button,select{background:#112030ed;border:1px solid #48647c;border-radius:7px;color:#e4f4ff;padding:9px 11px;font:12px system-ui;touch-action:none}button:active{background:#27617c}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#b1c8d9;text-shadow:0 1px 3px black;font-size:11px}#stick{position:absolute;bottom:42px;left:22px;width:108px;height:108px;border-radius:50%;border:1px solid #718aa0;background:#15263b70;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#789cb8a0;border:1px solid #cdedf9}#run{position:absolute;bottom:49px;right:24px;pointer-events:auto;width:76px;height:76px;border-radius:50%}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:19px;color:#cadce8aa}#error{position:absolute;inset:40% 10% auto;padding:16px;background:#831c29;display:none} @media (hover:hover) and (pointer:fine){#stick,#run{display:none}} @media(max-width:680px){#head{top:8px;left:8px;padding:8px 10px;font-size:11px}#tools{top:8px;right:8px;max-width:47%;gap:4px}button,select{padding:7px;font-size:10px}#hint{bottom:9px;font-size:10px}#stats{font-size:10px}}
 
@@ -5467,16 +5510,16 @@ function updateYTScreen(){
  {const deck=new Mesh(new BoxGeometry(26,2,150),new MeshStandardMaterial({color:0x1a2436,roughness:.6,metalness:.6}));deck.position.set(0,-1,455);orbitGroup.add(deck);
   for(const sx of[-13,13]){const rail=new Mesh(new BoxGeometry(.7,.7,150),new MeshBasicMaterial({color:0x24d3ff}));rail.position.set(sx,4,455);orbitGroup.add(rail)}}
  // Ship hull from GPT GLB (A02 in hand; A03 review zip contained no GLB)
- fetch('ship.glb').then(r=>r.arrayBuffer()).then(buf=>{
+ new Promise(r=>setTimeout(r,3500)).then(()=>{if(window.__friiLog)__friiLog('loading ship.glb');return fetch('ship.glb')}).then(r=>{if(!r.ok)throw new Error('ship.glb HTTP '+r.status);return r.arrayBuffer()}).then(buf=>{
   const dv=new DataView(buf),jl=dv.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl)));
   const bo=20+jl+8,bin=new Uint8Array(buf,bo);
   const acc=i=>{const a=j.accessors[i],bv=j.bufferViews[a.bufferView],o=(bv.byteOffset||0)+(a.byteOffset||0),comp={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];return new comp(buf,bo+o,a.count*n)};
   const imgTex=j.images.map(im=>{const bv=j.bufferViews[im.bufferView],blob=new Blob([bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],{type:im.mimeType});return texFrom(URL.createObjectURL(blob),1)});
-  const mats=j.materials.map(m=>{const p=m.pbrMetallicRoughness||{},f=p.baseColorFactor||[1,1,1,1];return new MeshStandardMaterial({color:new Color(f[0],f[1],f[2]),map:p.baseColorTexture?imgTex[j.textures[p.baseColorTexture.index].source]:null,emissive:m.emissiveFactor?new Color(...m.emissiveFactor):new Color(0),emissiveIntensity:1.4,roughness:p.roughnessFactor??.75,metalness:p.metallicFactor??.35,side:DoubleSide})});
+  const mats=j.materials.map(m=>{const p=m.pbrMetallicRoughness||{},f=p.baseColorFactor||[1,1,1,1];return new MeshStandardMaterial({color:new Color(f[0],f[1],f[2]),map:p.baseColorTexture?imgTex[j.textures[p.baseColorTexture.index].source]:null,emissive:m.emissiveFactor?new Color(...m.emissiveFactor):new Color(0),emissiveIntensity:1.4,roughness:p.roughnessFactor??.75,metalness:p.metallicFactor??.35,side:FrontSide})});
   const ship=new Group();
   for(const mesh of j.meshes)for(const pr of mesh.primitives){const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(acc(pr.attributes.POSITION),3));if(pr.attributes.NORMAL)g.setAttribute('normal',new BufferAttribute(acc(pr.attributes.NORMAL),3));if(pr.attributes.TEXCOORD_0)g.setAttribute('uv',new BufferAttribute(acc(pr.attributes.TEXCOORD_0),2));if(pr.indices!==undefined)g.setIndex(new BufferAttribute(acc(pr.indices),1));ship.add(new Mesh(g,mats[pr.material||0]))}
   ship.scale.setScalar(3.280839895);ship.position.set(0,-40,-520);orbitGroup.add(ship);window.__friiShip=ship;
- }).catch(e=>console.warn('ship load',e));
+ }).then(()=>{if(window.__friiLog)__friiLog('ship hull loaded')}).catch(e=>console.error('ship load failed',e&&e.message));
  // Space View camera: bow / wings / engines / underside
  const views=[null,[0,260,1900],[2100,420,-350],[0,380,-2600],[900,-950,500]];const names=['🚀 Space','🚀 Bow','🚀 Wings','🚀 Engines','🚀 Underside'];let vi=0,ang=0;
  const btn=document.createElement('button');btn.textContent=names[0];btn.style.cssText='position:fixed;left:14px;top:196px;z-index:60;min-height:56px;padding:10px 16px;border-radius:14px;border:1px solid #24d3ff;background:#08111de6;color:#eff4ff;font:700 16px system-ui,sans-serif';
@@ -5491,7 +5534,7 @@ function updateYTScreen(){
  window.__friiOrbit={earthGroup,moon,get view(){return vi}};
 })();
 
-var last=performance.now(),frames=0,secs=0,fps=0;function animate(now2){window.__friiArena={get player(){return player},get mode(){return mode},setMode(m){mode=m},teleport(x,y,z,yawIn,pitchIn){player.set(x,y,z);if(yawIn!==undefined)yaw=yawIn;if(pitchIn!==undefined)pitch=pitchIn;},get liftY(){return liftY}};requestAnimationFrame(animate);let raw=(now2-last)/1e3,dt2=Math.max(0,Math.min(.05,raw));liftTick(dt2);if(last=now2,mode==="orbit"){let r=orbitR,cy=viewName==="lab"?1.6:viewName==="facade"?103:75,cz=viewName==="facade"?475:0;camera.position.set(Math.sin(orbitA)*Math.cos(orbitE)*r,cy+Math.sin(orbitE)*r,cz+Math.cos(orbitA)*Math.cos(orbitE)*r),camera.lookAt(0,viewName==="lab"?1:cy-12,cz)}else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,l=Math.max(1,Math.hypot(f,side));run=!!(keys.ShiftLeft||keys.ShiftRight||touchRun);let speed=run?D.sprint:D.walk,dx=(Math.sin(-yaw)*f+Math.cos(yaw)*side)/l,dz=(-Math.cos(yaw)*f+Math.sin(-yaw)*side)/l,travel=(introDone&&sitState==='stand')?move(dx*speed*dt2,dz*speed*dt2):0;phase+=travel*(2*Math.PI)/(run?9:5);
+var last=performance.now(),frames=0,secs=0,fps=0;function animate(now2){window.__friiArena={get player(){return player},get mode(){return mode},setMode(m){mode=m},teleport(x,y,z,yawIn,pitchIn){player.set(x,y,z);if(yawIn!==undefined)yaw=yawIn;if(pitchIn!==undefined)pitch=pitchIn;},get liftY(){return liftY}};requestAnimationFrame(animate);window.__friiReady=true;let raw=(now2-last)/1e3,dt2=Math.max(0,Math.min(.05,raw));liftTick(dt2);if(last=now2,mode==="orbit"){let r=orbitR,cy=viewName==="lab"?1.6:viewName==="facade"?103:75,cz=viewName==="facade"?475:0;camera.position.set(Math.sin(orbitA)*Math.cos(orbitE)*r,cy+Math.sin(orbitE)*r,cz+Math.cos(orbitA)*Math.cos(orbitE)*r),camera.lookAt(0,viewName==="lab"?1:cy-12,cz)}else{let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,l=Math.max(1,Math.hypot(f,side));run=!!(keys.ShiftLeft||keys.ShiftRight||touchRun);let speed=run?D.sprint:D.walk,dx=(Math.sin(-yaw)*f+Math.cos(yaw)*side)/l,dz=(-Math.cos(yaw)*f+Math.sin(-yaw)*side)/l,travel=(introDone&&sitState==='stand')?move(dx*speed*dt2,dz*speed*dt2):0;phase+=travel*(2*Math.PI)/(run?9:5);
 let motion=travel>.001?(f<-.25?'Walk_Backward':(run?'RunFast':'Walking')):'Idle_11'/*stairs upright; backward = Walk_Backward facing yaw*/;
 if(sitState==='sitting-down'){sitT+=dt2*2.4;motion='Step_to_Sit_Transition';if(sitT>=5.6667)sitState='seated';}
 else if(sitState==='seated')motion='Chair_Sit_Idle_M';
@@ -5646,8 +5689,11 @@ requestAnimationFrame(animate);window.addEventListener("error",e=>{$("error").st
 })();
 (function(){
  var gate=document.getElementById('installGate');
- var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- if(standalone){gate.remove();return;}
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.navigator.standalone===true;
+ var installedFlag=false;try{installedFlag=localStorage.getItem('friiInstalled')==='1';}catch(_){}
+ if(standalone){try{localStorage.setItem('friiInstalled','1');}catch(_){}gate.remove();return;}
+ if(installedFlag){gate.remove();return;}
+ if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length){try{localStorage.setItem('friiInstalled','1');}catch(_){}gate.remove();}}).catch(function(){});}
  var ua=navigator.userAgent||'';
  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  var deferred=null,attempted=false;
@@ -5656,7 +5702,7 @@ requestAnimationFrame(animate);window.addEventListener("error",e=>{$("error").st
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
  window.addEventListener('appinstalled',function(){
    try{localStorage.setItem('friiInstalled','1');}catch(_){}
-   msg.textContent='Installed. Open FriiWorld Arena from your home screen.';
+   msg.textContent='Installed. Open FriiWorld Arena from your home screen — or tap below to enter now.';cont.style.display='block';
    btn.textContent='OPEN FROM HOME SCREEN';steps.style.display='none';
  });
  function showSteps(html){steps.innerHTML=html;steps.style.display='block';}
@@ -5679,7 +5725,7 @@ requestAnimationFrame(animate);window.addEventListener("error",e=>{$("error").st
    showSteps('<b>Install from your browser:</b><br>Open the browser menu and choose <b>Install app</b> / <b>Add to Home Screen</b>, then open Frii Arena from your home screen or apps.');
    cont.style.display='block';
  });
- cont.addEventListener('click',function(){if(attempted)gate.remove();});
+ cont.textContent='I already installed it — enter';cont.style.display='block';cont.addEventListener('click',function(){try{localStorage.setItem('friiInstalled','1');}catch(_){}gate.remove();});
 })();
 </script>
 </body></html>

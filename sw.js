@@ -2,8 +2,8 @@
 // The arena is one large index.html; we cache it at runtime on first
 // successful load (never precache blindly) so installed launches are fast
 // and work offline. Cache failures (quota etc.) are ignored silently.
-const CACHE = 'frii-arena-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'frii-arena-v2';
+const SHELL = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png']; // never precache the 60MB index
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok) {
+        const len = +(res.headers.get('content-length') || 0);
+        if (res && res.ok && len > 0 && len < 4000000 && !url.pathname.endsWith('/index.html') && url.pathname !== '/frii-arena-visitor/') {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
