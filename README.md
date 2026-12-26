@@ -1,17 +1,18 @@
 # FRII Meridian · Aurora Arrival
 
-[Play the main build](https://redcandlekiller1.github.io/frii-arena-visitor/) · [Forward hull plan](https://redcandlekiller1.github.io/frii-arena-visitor/forward-decks.html)
+The two previous public entry points are retired at the owner's request. Invitations open a private destination chooser. Do not add redirects or publish invitation links, key material, restored sources or playable HTML in this repository. The flight build is unchanged inside its encrypted package. Previously published revisions remain public in Git history.
 
-Michael approved moving the standalone Aurora Arrival build to main on 26 December 2026. The playable entry is index.html. The passenger shuttle is on final approach to Meridian. An Earth departure is future work. The host recording and captions agree.
+## Private maintenance
 
-## Resume work
+The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Edit src/scene.js for the ship and world, src/template.html for controls, sound, interaction and the embedded optional LAN host, and src/routes.json for tube paths. The other build inputs are src/assets.json, src/cities8.png and src/three.mjs. Run from the repository root with Python 3.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `4d1ee4b430a8657a7487f315821a0ac8a85f960534f72d201bfb63927ffa7abe`.
 
-    (cd src && python3 build.py)
-    python3 -m http.server 8000 --bind 127.0.0.1
+A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
 
-Check the root page, then commit regenerated index.html alongside source changes. Preserve planet credits, numbered seating, guest ticket routes, archways and the arrival voice. Initial release SHA-256 for index.html is 4d1ee4b430a8657a7487f315821a0ac8a85f960534f72d201bfb63927ffa7abe. GitHub Pages serves the standalone game. It does not run the optional crew server. For trusted LAN hosting use the embedded instructions and name a local copy FRII_Aurora_Arrival.html.
+## Canopy 28
+
+The separate restaurant study has 54 chairs, a walkable gallery, an aquarium, a coastal basin, a river and a headwater cascade. Distant forests remain scenic projections. Test Explore → Aquarium, Beach and Headwaters in portrait and landscape. Check the zenith and the gallery, breaking waves, wind, foam, and water circulation. The private launcher also opens the main ship. Hull integration remains pending.
 
 ## Next design review
 
@@ -23,14 +24,10 @@ The full prior Visitor build is preserved on archive/visitor-ff0b1cc at ff0b1cc6
 
 ## River Conservatory · preview
 
-[Open the separate walkable study](https://redcandlekiller1.github.io/frii-arena-visitor/forest.html). The Grove tab of the forward plan maps the river and aquarium. No new cut in the hull or connection to the existing lifts has been made. Use Explore to change viewpoint. Return to ship restarts Arrival.
+[Open the separate walkable study](https://redcandlekiller1.github.io/frii-arena-visitor/forest.html). The Grove tab of the forward plan maps the river and aquarium. No new cut in the hull or connection to the existing lifts has been made. Use Explore to change viewpoint. The original river study remains a separate prototype.
 
 The model in river.mjs routes water through 40 reaches, a filter and a return tank. Run node verify-river.mjs to exercise a 20 minute simulated cycle. The visible aquarium includes an additional fixed 12 ft habitat below the intake. The water balance models volume, not fish health or full fluid dynamics. Terrain, plants and fish are procedural. Before integration check lift clearances, continuous access to the high walk, frame time on phones and the separate bridge sightglass. The aft Water Garden is unchanged.
 
 ## Biosphere planning revision 25
 
-[Interactive study](https://redcandlekiller1.github.io/frii-arena-visitor/biosphere.html) supersedes the earlier lift placement and open shaft concept. The bridge glass should eventually show the garden and its central crossing. Bridge navigation and game code stay unchanged. The forest prototype still uses its old bend. Before building, check route widths, full shaft volumes, water depths and deck intersections in 3D. The original forward deck sheet remains for comparison. Run (cd src && node survey.mjs) to update sections.json. Columns are forward station then conservative half-widths at Y −40, −80, −120, −132, −140, −160 ft. Zero means no paired hit. The plan embeds a snapshot of those measurements.
-
-## Canopy Restaurant · playable preview
-
-[Take a seat](https://redcandlekiller1.github.io/frii-arena-visitor/canopy.html). Explore selects Waterfall, Sunset or Starlight. Stand, walk the perimeter and tap chairs or press E nearby. The restaurant is a separate revision of the grove scene. Dining height is 80 ft above the Grove. The balcony uses a 128 ft outside radius about (0,830). The ring layout, growth wells and overhead volume are provisional. Preserve the flight build pending lift and hull checks. Scenic projections switch by section. Distant surf, waterfall and stars are artwork. The local garden, tank and river are geometry. Verify device performance before integration.
+[Interactive study](https://redcandlekiller1.github.io/frii-arena-visitor/biosphere.html) supersedes the earlier lift placement and open shaft concept. The bridge glass should eventually show the garden and its central crossing. Bridge navigation and game code stay unchanged. The forest prototype still uses its old bend. Before building, check route widths, full shaft volumes, water depths and deck intersections in 3D. The original forward deck sheet remains for comparison. In a private restored directory, run (cd src && node survey.mjs) to update sections.json. Columns are forward station then conservative half-widths at Y −40, −80, −120, −132, −140, −160 ft. Zero means no paired hit. The plan embeds a snapshot of those measurements.

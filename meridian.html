@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050f1c">
+<title>FRII World · Meridian</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;min-height:100%;margin:0;background:#050d18;color:#f3f8ff}body{font:15px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh;isolation:isolate}
+[hidden]{display:none!important}#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{text-align:center;width:min(90vw,620px);padding:26px 0;animation:rise .55s ease-out}
+@keyframes rise{from{transform:translateY(6px);opacity:.2}}
+.logo{color:#ffe1a4;width:94px;height:84px}h1{font:normal clamp(50px,10vw,90px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:12px 0 0}
+small{display:block;color:#f3d29a;letter-spacing:.33em;font:600 10px/1.5 system-ui;margin-left:.33em}#line{min-height:1.4em;font-size:14px;color:#bbd3e0;margin:10px 0 24px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 4px}
+button{position:relative;background:linear-gradient(118deg,#154e54f7,#0b222fee);border:1px solid #98ebe280;color:#f6fffb;cursor:pointer;border-radius:16px;text-align:left;padding:18px 20px;touch-action:manipulation;box-shadow:0 16px 40px #0004}
+button+button{background:linear-gradient(118deg,#18395afa,#0f1c32ee);border-color:#90b8e973}
+button:focus-visible,button:hover{outline:2px solid #f4daaa;outline-offset:2px}
+button b{display:block;font:normal 28px Georgia,serif}button span{font:13px system-ui;display:block;margin-top:4px;color:#badddf}
+button svg{position:absolute;right:18px;top:calc(50% - 12px);width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#040811;z-index:3}
+@media(max-width:550px){nav{grid-template-columns:1fr;max-width:350px;margin:auto}button{padding:16px 20px}}
+@media(max-height:465px){.logo{width:48px;height:40px}h1{font-size:47px;margin:4px 0}main{padding:9px}#line{margin:5px 0 12px}button{padding:11px 16px}}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
+</style></head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<svg viewBox="0 0 100 90" class="logo" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+<circle cx="50" cy="44" r="33" opacity=".5"/><ellipse cx="50" cy="44" rx="49" ry="12" transform="rotate(-23 50 44)"/>
+<path d="M50 3L55 36L76 44L55 48L50 85L45 51L24 44L45 39Z" fill="#ffe4ad"/><circle cx="84" cy="21" r="3" fill="#ffe4ad"/>
+</svg>
+<small>FRII WORLD　/　PRIVATE PREVIEW</small>
+<h1>Meridian</h1>
+<p role="status" id="line">Checking your invitation…</p>
+<nav hidden aria-label="Choose a destination">
+<button id="garden"><b>Canopy</b><span>Dining, garden &amp; beach</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<button id="ship"><b>Main ship</b><span>Eclipse Grand arrival</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</nav>
+</main>
+<script>
+(()=>{
+'use strict'
+let token=location.hash.slice(1)
+if(location.hash||location.search)history.replaceState(null,'',location.pathname)
+const $=id=>document.getElementById(id),menu=document.querySelector('nav'),panel=document.querySelector('main')
+function sky(){
+ const c=$('sky'),k=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight
+ let bg=k.createLinearGradient(0,0,w*.19,h)
+ for(let [p,a] of [[0,'#030816'],[.55,'#09192c'],[.97,'#104055']])bg.addColorStop(p,a)
+ k.fillStyle=bg;k.fillRect(0,0,w,h)
+ let seed=719
+ const roll=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<Math.min(2000,w*h/720);i++){
+  let s=roll()**4
+  k.globalAlpha=.15+s*.66;k.fillStyle=i%5?'#e6faff':'#ffcf91'
+  k.beginPath();k.arc(w*roll(),h*roll(),.42+s*.71,0,7);k.fill()
+ }
+ k.globalAlpha=1
+ let R=Math.max(h,w)*1.53,y=h*.82+R
+ let halo=k.createRadialGradient(.64*w,y,R*.94,.64*w,y,R*1.114)
+ for(let [t,v] of [[0,'#040a12'],[.298,'#0e385b'],[.33,'#3585a1'],[.345,'#d6f9ff'],[.36,'#459fc1a6'],[.45,'#3075a75c'],[1,'#1f6c9900']])halo.addColorStop(t,v)
+ k.fillStyle=halo;k.fillRect(0,0,w,h)
+}
+sky();addEventListener('resize',sky)
+const encoder=new TextEncoder(),decoder=new TextDecoder()
+let key,frame,loading=false,generation=0,urls=[]
+const locked='This preview requires the original private link.'
+function status(s){$('line').textContent=s}
+function back(){
+ generation++;loading=false
+ if(frame){frame.remove();frame=null}
+ for(let value of urls)URL.revokeObjectURL(value)
+ urls=[];panel.hidden=false
+ menu.hidden=!key;status(key?'Choose your destination.':locked)
+}
+function leave(){
+ if(history.state?.inScene)history.back()
+ else back()
+}
+addEventListener('popstate',back)
+addEventListener('pagehide',()=>{key=null;token='';back()})
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const read=async name=>{
+ let response=await fetch('./passage/'+name+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error'})
+ if(!response.ok)throw Error('Unavailable')
+ return new Uint8Array(await response.arrayBuffer())
+}
+const open=(what,blob,k=key)=>crypto.subtle.decrypt({name:'AES-GCM',iv:blob.subarray(0,12),additionalData:encoder.encode('meridian28/'+what)},k,blob.subarray(12))
+function blob(data,type){
+ const url=URL.createObjectURL(new Blob([data],{type}));urls.push(url);return url
+}
+function garden(source){
+ const {html,scripts,assets}=JSON.parse(source),parts=new Map()
+ for(const [n,v] of Object.entries(assets))parts.set(n,blob(bytes(v),'image/webp'))
+ const assemble=name=>{
+   if(parts.has(name))return parts.get(name)
+   if(['src/three.mjs','river.mjs'].includes(name))return new URL(name,location.href).href
+   if(!Object.hasOwn(scripts,name))throw Error('Unknown scene module')
+   let script=scripts[name]
+    .replaceAll("new URL(name, import.meta.url).href",JSON.stringify(Object.fromEntries(parts))+'[name]')
+    .replaceAll("'./loam.webp'","'"+parts.get('loam.webp')+"'")
+    .replace(/from '\.\/([^'?]+)(?:\?[^']+)?'/g,(_,path)=>"from '"+assemble(path)+"'")
+   const url=blob(script,'text/javascript');parts.set(name,url);return url
+ }
+ return html.replace('./dining.js?v=28',assemble('dining.js')).replace('<a href="./">Ship</a>','<button id="switch">Ship</button>')
+}
+async function go(what){
+ if(!key||loading)return
+ const ticket=++generation
+ loading=true;menu.hidden=true;status(what==='ship'?'Preparing the ship…':'Opening Canopy…')
+ try{
+   const pieces=Array.from({length:what==='ship'?16:2},(_,n)=>what+'-'+String(n).padStart(2,'0'))
+   const packed=new Uint8Array(await new Blob(await Promise.all(pieces.map(read))).arrayBuffer())
+   if(ticket!==generation)return
+   const payload=await open(what,packed)
+   const text=await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+   if(ticket!==generation)return
+   const doc=what==='ship'?text:garden(text)
+   const f=document.createElement('iframe')
+   f.title=what==='ship'?'Meridian':'Canopy'
+   f.setAttribute('allow','fullscreen; autoplay');f.allowFullscreen=true
+   f.addEventListener('load',()=>{
+     if(frame!==f)return
+     const root=f.contentDocument
+     const switcher=root.getElementById('switch')
+     if(switcher)switcher.onclick=()=>{back();go('ship')}
+     const route=root.getElementById('audio14')?.querySelector('.bar14')
+     if(route){
+       const goHome=root.createElement('button');goHome.textContent='Destinations';goHome.onclick=leave;route.insertBefore(goHome,route.lastElementChild)
+     }
+     f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.querySelector('dialog[open]')&&!root.fullscreenElement)leave()})
+     f.contentWindow.focus()
+   })
+   f.srcdoc=doc;frame=f
+   if(!history.state?.inScene)history.pushState({inScene:true},'',location.pathname)
+   panel.hidden=true;document.body.append(f)
+ }catch{
+   if(generation===ticket){back();status('Could not open this scene. Check your connection and try again.')}
+ }
+}
+$('garden').onclick=()=>go('canopy');$('ship').onclick=()=>go('ship')
+async function unlock(){
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(token)||window.top!==window.self){token='';status(locked);return}
+ if(!crypto.subtle||!window.DecompressionStream){token='';status('Open your private link in an up-to-date browser.');return}
+ try{
+  const current=generation
+  let raw=bytes(token.replaceAll('-','+').replaceAll('_','/')+'=')
+  token=''
+  const candidate=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);raw.fill(0)
+  const check=await read('check')
+  if(decoder.decode(await open('entry',check,candidate))!=='FRII'||generation!==current)throw Error('Invalid')
+  key=candidate;back()
+ }catch{status(locked)}
+}
+addEventListener('hashchange',()=>{
+ if(!location.hash)return
+ token=location.hash.slice(1)
+ history.replaceState(null,'',location.pathname);key=null;back();unlock()
+})
+unlock()
+})()
+</script></body></html>
