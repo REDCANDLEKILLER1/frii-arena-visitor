@@ -10,9 +10,9 @@ Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-wo
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
 
-## Canopy 28
+## Canopy 29
 
-The separate restaurant study has 54 chairs, a walkable gallery, an aquarium, a coastal basin, a river and a headwater cascade. Distant forests remain scenic projections. Test Explore → Aquarium, Beach and Headwaters in portrait and landscape. Check the zenith and the gallery, breaking waves, wind, foam, and water circulation. The private launcher also opens the main ship. Hull integration remains pending.
+The separate restaurant study has 54 chairs, a walkable gallery, an aquarium, a coastal basin, a river and a headwater cascade. Distant forests remain scenic projections. Test Explore → Footbridge, Aquarium, Glass rail, Reef cam, Beach and Headwaters in portrait and landscape. All three spans use graded approaches, collision rails and teak. Three fish schools, bubbles and plants animate with the aquarium. The entry module query stays at v28 for compatibility with cached invitation launchers. Check the zenith and the gallery, breaking waves, wind, foam, and water circulation. The private launcher also opens the main ship. Hull integration remains pending.
 
 ## Next design review
 
