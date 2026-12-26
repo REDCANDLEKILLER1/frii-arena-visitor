@@ -20,3 +20,9 @@ forward-decks.html is a proposal only. Keep the Observatory public route separat
 ## Recovery
 
 The full prior Visitor build is preserved on archive/visitor-ff0b1cc at ff0b1cc62967acf580a74d95660ccea0856a2416. Restore only through a reviewed revert. Its original worker deleted unrelated caches, so retain the scoped worker retirement when rolling back. Old launcher icons and manifest remain for installed links. avatar.html, avatar-body.glb and vendor/ are the isolated Avatar Studio prototype for later rig work. Aurora does not load them. The old map, console, hull and planet artwork remain available on the archive branch.
+
+## River Conservatory · preview
+
+[Open the separate walkable study](https://redcandlekiller1.github.io/frii-arena-visitor/forest.html). The Grove tab of the forward plan maps the river and aquarium. No new cut in the hull or connection to the existing lifts has been made. Use Explore to change viewpoint. Return to ship restarts Arrival.
+
+The model in river.mjs routes water through 40 reaches, a filter and a return tank. Run node verify-river.mjs to exercise a 20 minute simulated cycle. The visible aquarium includes an additional fixed 12 ft habitat below the intake. The water balance models volume, not fish health or full fluid dynamics. Terrain, plants and fish are procedural. Before integration check lift clearances, continuous access to the high walk, frame time on phones and the separate bridge sightglass. The aft Water Garden is unchanged.
