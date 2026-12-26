@@ -1,0 +1,22 @@
+# FRII Meridian · Aurora Arrival
+
+[Play the main build](https://redcandlekiller1.github.io/frii-arena-visitor/) · [Forward hull plan](https://redcandlekiller1.github.io/frii-arena-visitor/forward-decks.html)
+
+Michael approved moving the standalone Aurora Arrival build to main on 26 December 2026. The playable entry is index.html. The passenger shuttle is on final approach to Meridian. An Earth departure is future work. The host recording and captions agree.
+
+## Resume work
+
+Edit src/scene.js for the ship and world, src/template.html for controls, sound, interaction and the embedded optional LAN host, and src/routes.json for tube paths. The other build inputs are src/assets.json, src/cities8.png and src/three.mjs. Run from the repository root with Python 3.
+
+    (cd src && python3 build.py)
+    python3 -m http.server 8000 --bind 127.0.0.1
+
+Check the root page, then commit regenerated index.html alongside source changes. Preserve planet credits, numbered seating, guest ticket routes, archways and the arrival voice. Initial release SHA-256 for index.html is 4d1ee4b430a8657a7487f315821a0ac8a85f960534f72d201bfb63927ffa7abe. GitHub Pages serves the standalone game. It does not run the optional crew server. For trusted LAN hosting use the embedded instructions and name a local copy FRII_Aurora_Arrival.html.
+
+## Next design review
+
+forward-decks.html is a proposal only. Keep the Observatory public route separate from bridge access. Survey both lift cores, stairs, staff riser and central sightline before cutting the hull. Plan the Captain’s Table, garden canopy, grove and Horizon Walk together. The bridge glass needs a real scene view of the new atrium. Verify phone performance, doors, sightlines and collision in the actual build before declaring those decks open.
+
+## Recovery
+
+The full prior Visitor build is preserved on archive/visitor-ff0b1cc at ff0b1cc62967acf580a74d95660ccea0856a2416. Restore only through a reviewed revert. Its original worker deleted unrelated caches, so retain the scoped worker retirement when rolling back. Old launcher icons and manifest remain for installed links. avatar.html, avatar-body.glb and vendor/ are the isolated Avatar Studio prototype for later rig work. Aurora does not load them. The old map, console, hull and planet artwork remain available on the archive branch.
