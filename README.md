@@ -6,9 +6,15 @@ The two previous public entry points are retired at the owner's request. Invitat
 
 The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `d97b2fb5b5680cad4ca91176e1c777d05d85193c53ae67ce2ebc7c73366eadaa`.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `33ab9c8345396fa685fe4949ca3b4edcf841be7759b8fdcb825d31e09ca54a3f`.
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
+
+## Meridian 32 · Eclipse arrival
+
+Choose Main ship and Start with sound. The camera follows the captain and passenger. The 60-second cabin walk begins as the passenger stands. Visit Hostess, ride up to the captain or see Earth from Lounge. Take front seat skips the remaining walk. The ship stays out of the scene during the walk and safety call. The forward window frames Earth before the turn to Meridian. Touch the scene to restore controls.
+
+The standard arrival watches the hinged rails stow, deck retract and Eclipse lower. Keep the player on the fixed deck before moving the platform. The tube opening faces the boarding path and shuts before the pod moves. Pass includes Cabin, Reveal and Gangway replays. The creative shuttle-return option remains available. The ascent is cinematic and uses compressed distances.
 
 ## Meridian 31 · Circular transit
 
