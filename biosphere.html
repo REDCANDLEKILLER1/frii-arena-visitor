@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRII Meridian • The watershed</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf4f5;background:#071521;font:16px/1.55 system-ui}main{max-width:1050px;padding:24px;margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}small{font:600 11px monospace;color:#eacd9b;letter-spacing:2px}h1,h2{font:normal clamp(34px,5vw,58px) Georgia;margin:18px 0 4px}h2{font-size:27px;margin:9px 0}p{color:#bbcfda;margin:8px 0 16px}a{color:#8ee4df}button{border:1px solid #325164;border-radius:12px;background:#0e2637;color:#e2edef;font:600 14px system-ui;padding:12px 5px;flex:1;cursor:pointer}button[aria-pressed=true]{color:#092330;background:#a4e4d7}article{border:1px solid #2a4653;border-radius:18px;background:#0b2030;margin:16px 0;overflow:hidden}aside{padding:18px;background:#102b3a}svg{width:100%;display:block}svg text{font:600 16px system-ui;fill:white;stroke:#061726;stroke-width:4;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}svg .tiny{font:13px monospace;letter-spacing:1px;fill:#b9d4db}svg .gold{fill:#ffdb9c}g[data-n]{cursor:pointer}g[data-n] circle{fill:#102537;stroke:#ffda92;stroke-width:2}g[data-n].pick circle{fill:#ffda92}g[data-n].pick text{fill:#071521;stroke:none}#areas{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}#areas button{font-size:13px;text-align:left;padding:9px}b{color:#ffdc9a}section{border-top:1px solid #234354;padding:21px 0}#note{min-height:110px} @media(min-width:800px){article{display:grid;grid-template-columns:1.65fr 1fr;align-items:center}#cross{max-width:760px;margin:auto}}@media(max-width:600px){main{padding:13px}small{letter-spacing:1px}nav button{font-size:12px}aside{padding:13px}svg text{font-size:19px}}
+</style>
+<main><header><small>FRII　/　MERIDIAN　　25</small><a href="./">Play Arrival ↗</a></header>
+<h1>The watershed</h1><p>Forward hull · Design study, 120 ft below the arena. Follow the water from the bow to the beach. Tap a numbered stop to explore.</p>
+<nav><button aria-pressed="true">Landscape</button><button>Water loops</button><button>Guest routes</button></nav>
+<article><svg viewBox="-310 -42 620 550" id="plan" aria-label="Top view of the proposed forward garden with bow up">
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M0 25V0H25" stroke="#95c3cd" opacity=".12" fill="none"/></pattern>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#44c3ba"/><stop offset="1" stop-color="#185788"/></linearGradient>
+<path id="river" d="M0 52C3 99 -75 88 -58 145S-27 201 -21 237Q-9 258 0 300Q-2 329 -62 306L-135 303"/>
+<path id="track" d="M-200 455 Q-254 385 -217 315 T-135 172 Q-120 111 -65 122 L-31 122 Q-3 108 18 92 Q90 74 125 159 T148 283 Q153 347 85 351 L-100 351 Q-185 358 -200 455Z"/>
+</defs>
+<path id="hull" fill="#193f3c" stroke="#7cabb1" stroke-width="2"/>
+<path id="below" fill="none" stroke="#91acb2" stroke-dasharray="4 6"/>
+<path fill="url(#grid)" d="M-309 0H309V490H-309Z"/>
+<g fill="none" stroke="#54826c" opacity=".7">
+<ellipse cx="-157" cy="229" rx="48" ry="66"/><ellipse cx="-157" cy="229" rx="36" ry="49"/><ellipse cx="-157" cy="229" rx="23" ry="32"/>
+<ellipse cx="163" cy="305" rx="53" ry="76"/><ellipse cx="163" cy="305" rx="39" ry="59"/><ellipse cx="163" cy="305" rx="25" ry="37"/></g>
+<g fill="#446b58" stroke="#a4db96"><rect x="-127" y="87" width="48" height="60" rx="9"/><rect x="68" y="87" width="59" height="60" rx="9"/></g>
+<path d="M-28 54Q-2 12 28 49L16 62H-24Z" fill="#78948f"/>
+<use href="#river" fill="none" stroke="#0b4a5f" stroke-width="25"/><use href="#river" fill="none" stroke="#52bbd1" stroke-width="16"/>
+<path d="M-193 291Q-128 248 -94 285C-17 326 -107 344 -144 336S-222 334 -193 291" fill="#29899e" stroke="#77cee1" stroke-width="2"/>
+<path d="M-175 458Q-170 366 -72 361Q117 353 174 410L175 458Z" fill="#d6b989"/>
+<path d="M-172 453Q-107 362 54 391Q146 398 175 451Z" fill="url(#sea)"/>
+<path d="M-172 454H175" stroke="#85fbff" stroke-width="5"/>
+<circle cx="78" cy="290" r="32" stroke="#eac592" stroke-width="4" fill="#176f80"/><circle cx="78" cy="290" r="23" stroke="#75ebef" fill="none"/>
+<g fill="#806945" stroke="#ffe4a4"><rect x="-218" y="440" width="36" height="30" rx="6"/><rect x="182" y="440" width="36" height="30" rx="6"/></g>
+<g id="paths" stroke="#ffe1a2" stroke-width="6" opacity=".74" fill="none" stroke-linecap="round">
+<use href="#track"/><path d="M-200 455L-212 476H200V455Q220 377 148 283M-94 351Q-61 314 -88 248 Q-69 223 -49 214L41 214Q109 206 125 159M41 214Q18 282 46 313T114 311L148 286"/>
+<path d="M-45 300Q0 292 41 300M-45 300L-94 351M41 300L46 313M-87 122H-23" stroke="#fff7e1" stroke-width="11"/>
+</g>
+<g id="pipes" fill="none" opacity="0" stroke-width="4" stroke-dasharray="6 5"><path d="M-142 315L-84 347H76V315M105 279L127 235L47 90L0 50" stroke="#9cfdfd"/><path d="M-163 445Q-20 325 159 445Z" stroke="#ffbf76"/></g>
+<circle cx="0" cy="300.25" r="30" stroke="#eacc95" stroke-width="2" stroke-dasharray="5 3" fill="#ffdeac10"/>
+<g id="labels"><text y="-17" class="tiny">↑ BOW　 /　 Z 1080</text><text x="0" y="18">Headwaters</text><text x="-183" y="127">Seed</text><text x="187" y="127">Orchid</text><text x="-174" y="215">Ridge</text><text x="0" y="190">Crossing</text><text x="-146" y="325">Lake</text><text x="78" y="246">Aquarium</text><text x="0" y="340" class="gold">Bridge glass</text><text x="5" y="442">Wave lagoon</text><text x="-200" y="461">A</text><text x="200" y="461">B</text><text y="500" class="tiny">OBSERVATORY ACCESS　 /　 Z 600</text><path d="M178 45h100m-100 -4v8m100 -8v8" stroke="#b9d4db"/><text x="228" y="36" class="tiny">100 FT</text></g>
+<g id="markers"></g></svg>
+<aside><small id="tag">01 / UPPER RIDGE</small><h2 id="name"></h2><p id="note"></p><div id="areas"></div></aside></article>
+<p id="legend"></p>
+<section><small>THE CAPTAIN’S VIEW</small><h2>From the helm to the river</h2>
+<svg id="cross" viewBox="0 0 570 258"><path fill="#163a46" d="M20 34H554V187Q480 247 285 247T20 187Z"/>
+<path d="M20 34H278M292 34H554M20 101H247M323 101H554M20 141H217M353 141H554M20 221H554" stroke="#86a9ad" stroke-width="4"/>
+<path d="M278 34L227 169L350 169L292 34Z" fill="#ffe09b25" stroke="#e7c793" stroke-dasharray="4 4"/>
+<path d="M25 187Q97 98 205 172T408 162Q481 128 550 187V192H25" fill="#427058"/>
+<path d="M254 178Q286 170 323 178" stroke="#55d6f1" stroke-width="11"/>
+<path d="M244 175Q285 149 335 175" stroke="#ffdfaa" fill="none" stroke-width="6"/>
+<path d="M233 174L252 101H318L342 174" stroke="none" fill="none"/>
+<text x="285" y="22">Command bridge　+29 ft</text><text x="127" y="89">Dining　−40</text><text x="437" y="130">Canopy　−80</text><text x="124" y="182">Grove　−120</text><text x="282" y="214">Horizon Walk　−160</text><text x="285" y="252" class="tiny">PROPOSED SECTION　 /　 SCHEMATIC</text></svg>
+<p>The existing 10.9 ft pane is centered at X 0, Z 779.75. The new view ends in the garden. Open a light well through the dining level, take the canopy path around it and keep the lower deck intact. The glass in the current game still shows the planet feed.</p></section>
+<section><small>WATER &amp; WILDLIFE</small><h2>One shoreline, two systems</h2>
+<p><b>Freshwater</b> flows over the falls, down the river and into the lake. Fish stay in sheltered side coves away from the screened intake. A filter feeds the aquarium’s working reservoir above its protected habitat, then a pump lifts water back to the ridge.</p>
+<p><b>The beach</b> has a separate wave chamber and return trench. Sand and nearby waves are 3D. A curved display extends the horizon with Hawaii or Big Sur scenery. Dolphins follow distant offshore paths, with surfacing, wakes and sound timed together. Changing the surf leaves the river and fish undisturbed.</p>
+</section>
+<section><small>SHARED VISITS</small><h2>Leave room to pass</h2><p>Plan 14 ft paths, a 16 ft clear main bridge and widened overlooks outside the walking line. Three crossings give groups a way around each other. Later, the server can synchronize the coast, wave setting, pump state and animal timing. Keep individual camera and sound settings local.</p>
+<p><b>Fit check</b> · The outline samples the existing hull every 5 ft. The dashed line shows the shell 12 ft below the garden. Lift reserves move from X ±100, Z 680 to X ±200, Z 625. Actual shaft entries, stairs, glazing, drainage depths and crowd clearance still need a 3D check. This study supersedes the earlier Grove layout where they differ.</p>
+<a href="forest.html">Walk the existing prototype</a>　 ·　 <a href="forward-decks.html">Earlier deck study</a></section></main>
+<script>
+const sections=[[600,354,332,292,279,267,237],[605,353,331,291,278,266,236],[610,353,330,291,277,265,235],[615,352,329,290,276,264,234],[620,351,328,289,276,263,233],[625,350,328,288,275,262,232],[630,349,327,287,274,262,231],[635,349,326,287,273,261,230],[640,348,325,286,272,260,228],[645,347,324,285,271,259,227],[650,346,324,284,270,258,226],[655,345,322,283,269,257,225],[660,344,321,282,268,256,223],[665,343,320,281,266,254,221],[670,342,319,279,265,253,220],[675,341,318,278,264,252,218],[680,339,316,277,263,251,217],[685,338,315,276,261,249,215],[690,337,314,275,260,248,213],[695,336,313,273,259,247,212],[700,335,311,272,257,245,210],[705,334,310,271,256,244,209],[710,333,309,270,255,243,207],[715,331,308,269,253,242,205],[720,330,307,267,252,241,204],[725,329,305,266,251,239,202],[730,328,304,265,250,238,201],[735,327,303,264,248,237,199],[740,326,302,263,247,236,198],[745,324,300,261,245,234,196],[750,322,298,259,244,232,193],[755,321,297,257,242,230,191],[760,319,295,256,240,228,189],[765,317,293,254,238,226,186],[770,315,291,252,236,224,184],[775,314,289,251,234,223,182],[780,312,288,249,232,221,180],[785,310,286,247,230,219,177],[790,309,284,245,228,217,175],[795,307,282,244,227,216,173],[800,305,281,242,225,214,171],[805,303,279,240,223,212,169],[810,302,277,238,221,210,167],[815,300,276,236,220,209,165],[820,298,274,235,218,207,163],[825,296,272,233,216,205,161],[830,294,270,231,215,204,159],[835,292,268,228,212,201,155],[840,289,265,225,209,198,152],[845,287,262,222,206,195,149],[850,284,259,220,203,193,146],[855,281,257,217,200,190,143],[860,279,254,214,198,187,138],[865,276,252,211,195,183,133],[870,274,249,208,192,180,128],[875,271,246,205,190,176,123],[880,268,244,202,187,173,118],[885,266,241,200,185,169,112],[890,263,239,197,182,166,108],[895,260,236,194,179,162,103],[900,258,233,192,177,159,99],[905,255,231,189,174,156,94],[910,253,228,187,171,153,90],[915,250,226,184,168,150,86],[920,247,223,181,165,147,81],[925,245,220,179,161,144,76],[930,243,218,176,158,140,71],[935,240,215,173,154,137,63],[940,238,213,171,151,133,52],[945,235,210,168,148,130,41],[950,233,208,165,144,127,30],[955,231,205,163,141,124,36],[960,228,202,160,137,121,3],[965,226,200,158,134,118,3],[970,223,197,155,131,114,0],[975,221,195,153,128,109,0],[980,219,192,150,125,104,0],[985,216,190,147,121,98,0],[990,214,187,143,118,93,0],[995,212,185,140,115,89,0],[1000,209,182,137,112,84,0],[1005,207,180,134,109,79,0],[1010,205,178,130,106,75,0],[1015,202,175,127,101,69,0],[1020,200,173,124,95,63,0],[1025,198,170,120,89,58,0],[1030,196,168,117,84,47,0],[1035,194,166,113,78,35,0],[1040,192,163,110,73,23,0],[1045,189,161,106,67,3,0],[1050,187,159,103,62,3,0],[1055,185,156,100,57,0,0],[1060,183,154,97,49,0,0],[1065,181,152,92,37,0,0],[1070,179,149,86,25,0,0],[1075,177,147,81,28,0,0],[1080,174,145,76,2,0,0],[1085,172,142,70,0,0,0],[1090,170,140,65,0,0,0],[1095,167,137,60,0,0,0],[1100,165,135,54,0,0,0]]
+const $=id=>document.getElementById(id)
+for(let [name,i] of [['hull',3],['below',4]]){
+ let pts=sections.filter(r=>r[0]<=1080&&r[i]>0)
+ $(name).setAttribute('d','M'+[-1,1].flatMap(s=>(s<0?pts:pts.slice().reverse()).map(r=>s*r[i]+','+(1080-r[0]))).join('L')+'Z')
+}
+const zones=[
+[0,53,'Falls','Headwaters','Return water emerges above a 16 ft rock shelf. Split the flow over irregular stone into a splash pool. Hide the settling chamber in the ridge behind the falls.'],
+[-103,106,'Nursery','Growing wings','Plant propagation on the west, orchids on the east. Extend stepped racks toward both hull walls, with wet services behind them and holograms beside the public path.'],
+[-20,215,'Crossing','Three ways across','A short upper crossing serves the nursery. A midpoint crossing joins the ridges. Below the captain, a shallow arch carries the main path from the lake to the aquarium.'],
+[0,296,'Sightline','A window into the forest','Shift the bend about 110 ft east at Z 780. Put the bridge in the opening, with shallow water and fish visible beside it. Leave taller trees outside the central view.'],
+[78,290,'Aquarium','Living reservoir','Keep the existing 56 ft tank centered at X 78, Z 790. Leave a walkable circular apron and keep the first 12 ft of water below the pump intake.'],
+[-143,295,'Lake','A quiet freshwater cove','The river slows into a sheltered lake west of the aquarium. Put reeds and small fish along its shallow banks and an underwater viewing recess on the south shore.'],
+[0,407,'Beach','The simulated Pacific','Put a crescent of sand along the broad end of the hall. A low divider hides the wave machinery. The handrail console changes coast and wave height with a single faint horizon shimmer.'],
+[194,410,'Arrival','Two lift landings','Enter on either side of the beach. The rear passage joins the landings behind the projection wall. Keep the central command tube and the crew route separate.']]
+function pick(i){let z=zones[i];$('name').textContent=z[3];$('note').textContent=z[4];$('tag').textContent='0'+(i+1)+'　/　'+z[2].toUpperCase();document.querySelectorAll('[data-n]').forEach(e=>{e.classList.toggle('pick',+e.dataset.n===i);e.setAttribute('aria-pressed',+e.dataset.n===i)})}
+zones.forEach(([x,y,k],i)=>{
+ $('markers').insertAdjacentHTML('beforeend',`<g data-n="${i}" transform="translate(${x} ${y})"><circle r="16"/><text y="6">${i+1}</text></g>`)
+ let b=document.createElement('button');b.dataset.n=i;b.textContent='0'+(i+1)+'　'+k;$('areas').append(b)
+})
+document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>pick(+e.dataset.n))
+const buttons=document.querySelectorAll('nav button')
+buttons.forEach((b,i)=>b.onclick=()=>{
+ buttons.forEach((v,k)=>v.setAttribute('aria-pressed',k===i))
+ $('paths').style.opacity=[.74,.15,1][i];$('pipes').style.opacity=i===1?1:0
+ $('legend').textContent=['Gold paths join both sides of the river. The ring marks the captain’s sightline. The dotted hull line shows the available width at depth.','Cyan dashes show the freshwater return. Amber dashes mark the independent surf loop. Both run beneath the paths.','Enter at A or B. Follow the beach to the lake, cross beneath the bridge glass and circle the aquarium. Take the ridge trail to the nursery or return along the shore.'][i]
+ pick([3,5,7][i])
+});buttons[0].click()
+</script></html>
