@@ -6,9 +6,13 @@ The two previous public entry points are retired at the owner's request. Invitat
 
 The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `f742f43ce3f5485bfbfdb6f3a162768ec0e1490e21c66f0cfc19c3e231c5aede`.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `d97b2fb5b5680cad4ca91176e1c777d05d85193c53ae67ce2ebc7c73366eadaa`.
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
+
+## Meridian 31 · Circular transit
+
+The auditorium ribbons span z −317 to +317 ft. Upper suite tracks use 6.68 ft radii with center 4.34 ft above the pod floor. Cabin sweep is under 6.12 ft in the bore. Preserve the open side saddles at the two trunks and the exact suite thresholds. Check both directions from VIP 4-01 to 4-05, lobby and Office PH. Long lateral rides turn the sealed cabin toward travel and back to dock.
 
 ## Meridian 30 · Private landings
 
