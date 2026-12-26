@@ -1,14 +1,18 @@
 # FRII Meridian · Aurora Arrival
 
-The two previous public entry points are retired at the owner's request. Invitations open a private destination chooser. Do not add redirects or publish invitation links, key material, restored sources or playable HTML in this repository. The flight build is unchanged inside its encrypted package. Previously published revisions remain public in Git history.
+The two previous public entry points are retired at the owner's request. Invitations open a private destination chooser. Do not add redirects or publish invitation links, key material, restored sources or playable HTML in this repository. The ship and Canopy are packaged separately. Previously published revisions remain public in Git history.
 
 ## Private maintenance
 
 The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `4d1ee4b430a8657a7487f315821a0ac8a85f960534f72d201bfb63927ffa7abe`.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `f742f43ce3f5485bfbfdb6f3a162768ec0e1490e21c66f0cfc19c3e231c5aede`.
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
+
+## Meridian 30 · Private landings
+
+Open Main ship → VIP. Creative includes 46 suites and Office PH. Walking ends at each private threshold. Call a pod to transfer. Use the guest selector and traffic checkbox to rehearse access and contested arrivals locally. These controls are for development. Require server authorization and synchronized dispatch before public gameplay.
 
 ## Canopy 29
 
