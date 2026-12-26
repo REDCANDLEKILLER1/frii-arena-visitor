@@ -52,17 +52,16 @@ for(let s of [-1,1])for(let z=620;z<1064;z+=4){
 for(let z of [620,1064])box(ink,0,15,z,span(z)*2,30,1)
 const bark2=mat(0x39291c)
 let trees=[]
-const leafTex=tex(256,256,(c)=>{
- for(let n=0;n<36;n++){let a=R()*6.28,r=R()*86,x=128+r*cos(a),y=128+r*sin(a)
- c.strokeStyle='#798675';c.lineWidth=2;c.beginPath();c.moveTo(128,139);c.lineTo(x,y);c.stroke()
- for(let j=0;j<65;j++){let xx=x+R()*62-31,yy=y+R()*54-27;c.fillStyle='hsl(78,30%,'+(35+R()*42-yy*.065)+'%)';c.beginPath();c.ellipse(xx,yy,3+R()*6,1.5+R()*2,a+R()*3,0,7);c.fill()}}
-})
-let leafM=new T.MeshLambertMaterial({map:leafTex,alphaTest:.43,side:T.DoubleSide}),plane=new T.PlaneGeometry(),shade=tex(64,64,c=>{let a=c.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'#000b');a.addColorStop(1,'#0000');c.fillStyle=a;c.fillRect(0,0,64,64)}),shadow=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,color:0x091506})
+const leafTex=new T.TextureLoader().load('./spray.webp')
+leafTex.colorSpace=T.SRGBColorSpace;leafTex.anisotropy=4
+bark.map=new T.TextureLoader().load('./redwood.webp');bark.map.colorSpace=T.SRGBColorSpace
+bark.color.set(0xd9bba4);bark2.map=bark.map;bark2.color.set(0xbb9d81)
+let leafM=new T.MeshLambertMaterial({map:leafTex,alphaTest:.31,emissiveMap:leafTex,emissive:0x424335,side:T.DoubleSide}),plane=new T.PlaneGeometry(),shade=tex(64,64,c=>{let a=c.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'#000b');a.addColorStop(1,'#0000');c.fillStyle=a;c.fillRect(0,0,64,64)}),shadow=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,color:0x091506})
 function tree(x,z,h){
  let y=hill(x,z)-.6;h=min(h,47-y);let r=h*.027,base=V(x,y,z),tip=V(x+R()*5-2.5,y+h*.75,z+R()*4-2)
  trees.push([x,z,r]);beam(bark,base,tip,r,r,rod)
  inst(plane,shadow,x,y+.85,z,h*.55,h*.55,1,0,0xffffff,new T.Quaternion().setFromAxisAngle(V(1,0,0),-PI/2))
- let tint=[0x709d52,0xa5cb54,0x5e9b5b,0x438353,0x98ba4c][Math.floor(R()*5)]
+ let tint=[0xc1d793,0xfaf3a9,0x95baa0,0x8aba90,0xe5d793][Math.floor(R()*5)]
  for(let j=0;j<10;j++){
  let a=j*2.4+x,rad=h*(.13+R()*.16)*(1-j*.051),q=base.clone().lerp(tip,.44+j*.057),b=q.clone().add(V(rad*sin(a),(.14+R()*.12)*h,rad*cos(a)))
  beam(bark2,q,b,r*.39,r*.39,rod)
@@ -180,7 +179,7 @@ function aquarium(t){
  fish.instanceMatrix.needsUpdate=fish.instanceColor.needsUpdate=true
 }
 
-import {canopy} from './canopy.js'
+import {canopy} from './canopy.js?v=27'
 const dining=canopy({scene,cam,inst,beam,mesh,mat,lit,tex,box,cube,leafM,R,V,sun})
 for(let [m,geos] of batches)for(let [g,arr] of geos){
  let im=new T.InstancedMesh(g,m,arr.length)

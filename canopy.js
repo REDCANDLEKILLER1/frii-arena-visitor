@@ -5,17 +5,25 @@ export function canopy({scene,cam,inst,beam,mesh,mat,lit,tex,box,cube,leafM,R,V,
  const at=(a,r,h)=>V(r*sin(a),H+h,Z+r*cos(a))
  const brass=mat(0xc59654,{roughness:.32,metalness:.26}), light=lit(0xffdf94),blue=mat(0x182339),cream=mat(0xffefce),dark=mat(0x261f1e),glass=mat(0x9eceee,{transparent:true,opacity:.092,depthWrite:false,side:T.DoubleSide})
  const disc=new T.CylinderGeometry(1,1,1,24),sphere=new T.SphereGeometry(1,8,6),plane=new T.PlaneGeometry(), down=new T.Quaternion().setFromAxisAngle(V(1,0,0),-PI/2)
- function grain(wood){
- let t=tex(1024,1024,c=>{
- c.fillStyle=wood?'#64402b':'#302c30';c.fillRect(0,0,1024,1024)
- for(let i=0;i<(wood?4000:700);i++){
- c.strokeStyle=wood?(i%2?'#160b0688':'#ca865535'):(i%3?'#fbd79914':'#00000035')
- c.lineWidth=R()**3*6+.4;c.beginPath()
- let x=R()*1450-250,y=R()*1150-60
- for(let k=0;k<60;k++){c.lineTo(x,y);x+=wood?R()*3-1.5:R()*10;y+=wood?4:sin(x*.03)*4+R()*6-2}
- c.stroke()}
- });t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=4;return t}
- const marble=mat(0xffffff,{map:grain(false),roughness:.32}),trunk=mat(0xffffff,{map:grain(true)})
+ const load=(name,u=1,v=1)=>{
+ const t=new T.TextureLoader().load('./'+name+'.webp');t.colorSpace=T.SRGBColorSpace
+ t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(u,v);t.anisotropy=4;return t}
+ const marble=mat(0xf4eeeb,{map:load('stone'),roughness:.31,metalness:.14})
+ const trunk=mat(0xc39f7c,{map:load('redwood'),roughness:.96})
+ const satin=load('satin'),silk=load('silk',3)
+ brass.map=satin;brass.metalness=.78;brass.roughness=.26;brass.color.set(0xffebc6)
+ const linen=mat(0xffda94,{map:silk,emissiveMap:silk,emissive:0xffca7e,emissiveIntensity:1.04,side:T.DoubleSide})
+ const studio=tex(512,256,(c,w,h)=>{
+ let g=c.createLinearGradient(0,0,0,h)
+ for(let [y,color] of [[0,'#b3c9d4'],[.31,'#fff3dc'],[.45,'#58422e'],[.53,'#141119'],[.62,'#d8a569'],[1,'#2a1811']])g.addColorStop(y,color)
+ c.fillStyle=g;c.fillRect(0,0,w,h)
+ for(let i=0;i<24;i++){c.fillStyle=i%3?'#fff5df':'#14202c';c.fillRect(i*22,52,3+(i%4)*2,88)}
+ })
+ studio.mapping=T.EquirectangularReflectionMapping
+ for(let m of [brass,marble,glass,blue,cream]){m.envMap=studio;m.envMapIntensity=m===brass?1.62:.55}
+ glass.opacity=.145;glass.roughness=.13;glass.metalness=.35
+ const textile=tex(128,128,c=>{c.fillStyle='#b6bccc';c.fillRect(0,0,128,128);for(let j=0;j<128;j+=3){c.fillStyle='#ffffff65';c.fillRect(0,j,128,1);c.fillRect(j,0,1,128)}})
+ blue.map=textile;blue.color.set(0x273b60)
  const halo=tex(128,128,c=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.28,'#ffffff80');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,128,128)})
  const shade=new T.MeshBasicMaterial({map:halo,transparent:true,opacity:.91,depthWrite:false,color:0x100806}),pool=shade.clone();pool.color.set(0xffb45a);pool.opacity=.27;pool.blending=T.AdditiveBlending
  const edge=a=>99-5*cos(9*a), seats=[],obstacles=[]
@@ -40,15 +48,38 @@ export function canopy({scene,cam,inst,beam,mesh,mat,lit,tex,box,cube,leafM,R,V,
  for(let j=0;j<28;j++){let t=tau*j/28;inst(plane,leafM,v.x+cos(t)*(rad+.5),81.2,v.z+sin(t)*(rad+.5),3,2,1,t,0x649445)}
  inst(disc,brass,v.x,77,v.z,rad+1.25,3,rad+1.25)}
  let g=new T.CylinderGeometry(rad*.68,rad*1.44,h,40,28),p=g.attributes.position
- for(let j=0;j<p.count;j++){let t=Math.atan2(p.getX(j),p.getZ(j)),y=p.getY(j),s=1+.06*sin(13*t+y*.086)+.044*sin(19*t-y*.07);p.setXYZ(j,p.getX(j)*s,y,p.getZ(j)*s)}
+ for(let j=0;j<p.count;j++){let t=Math.atan2(p.getX(j),p.getZ(j)),y=p.getY(j),s=1+.06*sin(13*t+y*.086)+.044*sin(19*t-y*.07);s*=1-.945*Math.pow(Math.max(0,1+(y-h/2)/23),2);p.setXYZ(j,p.getX(j)*s,y,p.getZ(j)*s)}
  g.computeVertexNormals();g.attributes.uv.array.forEach((x,i,b)=>b[i]=x*(i%2?6:2));mesh(g,trunk,v.x,h/2,v.z)
- for(let j=0;j<13;j++){let t=j*2.4+a,y=h-25+j*1.65,b=V(v.x+cos(t)*15,y+5,v.z+sin(t)*15)
- beam(trunk,V(v.x,y,v.z),b,rad*.41,rad*.41,limb)
- for(let k=0;k<7;k++)inst(plane,leafM,b.x+R()*14-7,b.y+R()*6,b.z+R()*14-7,16,13,1,0,[0xa4b743,0x588852,0x64863a][k%3],new T.Quaternion().setFromEuler(new T.Euler(R()*3,t+k,R()))) }}
- const limb=new T.CylinderGeometry(.34,1,1,9)
- for(let i=0;i<9;i++){let a=tau*(i+.5)/9;giant(a,111,110+R()*9,4.1);if(i===0||i===3||i===6)giant(a,74,110,4.8)}
+ // Each limb forks into smaller tapered branches. Leaf sprays attach at the stem.
+ function fork(start,t,length,rise,w,depth){
+ const end=start.clone().add(V(cos(t)*length,rise,sin(t)*length))
+ const mid=start.clone().lerp(end,.48);mid.y-=w*.68;mid.x+=sin(t)*w;mid.z-=cos(t)*w
+ beam(trunk,start,mid,w,w,limb);beam(trunk,mid,end,w*.69,w*.69,depth?limb:twig);inst(joint,trunk,...mid.toArray(),w*.72,w*.72,w*.72);if(depth)inst(joint,trunk,...end.toArray(),w*.51,w*.51,w*.51)
+ if(depth){
+ for(let side of [-1,1])fork(end,t+side*(.32+R()*.75),length*(.51+R()*.36),rise*(.29+R()*.74),w*.41,depth-1)
+ }else{
+ for(let k=0;k<3;k++){
+ let l=7+R()*7,rot=new T.Quaternion().setFromEuler(new T.Euler(.4+R()*1.35,PI/2-t+(k-1)*1.41,R()*.7-.35,'YXZ'))
+ let center=V(0,l*.36,0).applyQuaternion(rot).add(mid)
+ inst(plane,leafM,...center.toArray(),l*1.3,l,1,0,[0xffedb4,0xb4cf99,0xf1efcd][k],rot)
+ }}}
+ for(let j=0;j<12;j++){
+ let t=j*2.4+a+R()*.7,y=h-19+j*1.49
+ fork(V(v.x,y,v.z),t,(9+R()*6)*(1-j*.039),5+R()*5,rad*(.23+R()*.14),2)}
+ }
+ const joint=new T.SphereGeometry(1,8,6),limb=new T.CylinderGeometry(.69,1,1,9,1,true),twig=new T.CylinderGeometry(.03,1,1,6,1,true)
+ for(let i=0;i<9;i++){let a=tau*(i+.5)/9;giant(a+(i%3===1?.176:0),115,110+R()*10,4.1);if(i===0||i===3||i===6)giant(a+.04,74,116,4.45)}
  const flute=new T.CylinderGeometry(1,1,1,6,1,true),back=new T.CylinderGeometry(1,1,1,30,1,true,-1.85,3.7);blue.side=T.DoubleSide
- const stem=new T.CylinderGeometry(.72,1,1,32),shadeG=new T.CylinderGeometry(.55,1,1,32)
+ const tumbler=new T.CylinderGeometry(.157,.137,.46,32,1,true),lip=new T.CylinderGeometry(.16,.16,.006,32,1,true)
+ const lathe=profile=>new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),40)
+ const foot=lathe([[0,0],[.236,0],[.25,.017],[.25,.032],[.227,.04],[.237,.06],[.225,.082],[.118,.098],[.083,.12],[.048,.154],[.038,.183],[.038,.345],[.067,.37],[.068,.408],[0,.408]])
+ const vase=lathe([[0,0],[.12,0],[.165,.11],[.158,.195],[.08,.26],[.061,.3],[.061,.35],[.07,.36],[0,.36]])
+ const stalk=mat(0x385126),petal=mat(0xfff3e3,{emissive:0x483327})
+ const pleat=new T.CylinderGeometry(.19,.315,.406,96,1,true)
+ const pp=pleat.attributes.position
+ for(let j=0;j<pp.count;j++){let scale=j%97%2?1.024:.978;pp.setXYZ(j,pp.getX(j)*scale,pp.getY(j),pp.getZ(j)*scale)}
+ pleat.computeVertexNormals()
+ const glow=tex(32,128,(c,w,h)=>{let g=c.createLinearGradient(0,0,0,h);for(let [y,col] of [[0,"#72432c"],[.16,"#db9768"],[.65,"#fff6dc"],[1,"#d49964"]])g.addColorStop(y,col);c.fillStyle=g;c.fillRect(0,0,w,h)});linen.emissiveMap=glow;linen.emissiveIntensity=.84
  function table(a,zone){
  const r=edge(a)+3.15
  const P=(x,y,z)=>at(a,r+z,y).add(V(cos(a)*x,0,-sin(a)*x))
@@ -57,13 +88,19 @@ export function canopy({scene,cam,inst,beam,mesh,mat,lit,tex,box,cube,leafM,R,V,
  const pos=P(0,0,0);obstacles.push([pos.x,pos.z,2.16])
  spot(shade,0,.018,0,7)
  for(let [m,y,w,h] of [[brass,.12,1,.18],[dark,1.22,.38,2.1],[brass,2.39,2.07,.16],[marble,2.5,2.03,.1]])part(disc,m,0,y,0,w,h)
- // Ribbed table lamp
- part(disc,brass,-.55,2.62,-1.32,.26,.12);part(disc,brass,-.55,2.89,-1.32,.044,.48)
- part(shadeG,light,-.55,3.15,-1.32,.31,.42);part(disc,brass,-.55,3.38,-1.32,.175,.045)
- for(let j=0;j<18;j++){let t=tau*j/18;beam(brass,P(-.55+.31*cos(t),2.95,-1.32+.31*sin(t)),P(-.55+.17*cos(t),3.36,-1.32+.17*sin(t)),.009)}
- spot(pool,-.55,2.56,-1.3,2.3)
- part(sphere,brass,.6,2.75,-1.14,.15,.23)
- for(let j=0;j<6;j++){let t=j*2.4;let b=P(.6+.22*cos(t),3.1+R()*.25,-1.14+.22*sin(t));beam(brass,P(.6,2.9,-1.14),b,.012);inst(sphere,cream,...b.toArray(),.08,.07,.1)}
+ // Turned bronze foot, pleated fabric, rolled rims and warm spill.
+ const lx=-1.49,lz=-.68
+ spot(shade,lx,2.562,lz,1.44);spot(pool,lx,2.567,lz,2.55)
+ part(foot,brass,lx,2.555,lz,1,1)
+ part(pleat,linen,lx,3.18,lz,1,1)
+ part(disc,brass,lx,2.974,lz,.32,.018)
+ part(disc,brass,lx,3.388,lz,.196,.019)
+ part(sphere,brass,lx,3.41,lz,.037,.046)
+ part(sphere,light,lx,2.93,lz,.082,.072)
+ spot(shade,.64,2.563,-1.07,.79);part(vase,brass,.64,2.555,-1.07,1,1)
+ for(let j=0;j<6;j++){let t=j*2.4;let b=P(.64+.23*cos(t),3.11+R()*.25,-1.07+.23*sin(t));beam(stalk,P(.64,2.88,-1.07),b,.009)
+ for(let k=0;k<5;k++){let angle=k*tau/5+t;inst(sphere,petal,b.x+.047*cos(angle),b.y+.015,b.z+.047*sin(angle),.05,.024,.034,-angle,0xffffff,new T.Quaternion().setFromEuler(new T.Euler(0,-angle,.48,'YXZ')))}
+ inst(sphere,brass,...b.toArray(),.024,.03,.024)}
  for(let s of [-1,1]){
  let x=s*1.09,z=1.96,eye=P(x,4.28,z+.48), chair=P(x,0,z+.36)
  seats.push({eye,chair,a,zone,x:s,table:pos});obstacles.push([chair.x,chair.z,1])
@@ -78,15 +115,43 @@ export function canopy({scene,cam,inst,beam,mesh,mat,lit,tex,box,cube,leafM,R,V,
  for(let k of [-1,1]){part(cube,brass,u+k*.64,2.595,.78,.048,.04,.79)
  if(k===1)part(cube,brass,u+.62,2.6,.57,.081,.03,.4)
  else for(let j=-1;j<=1;j++)part(cube,brass,u-.64+j*.041,2.595,.41,.022,.036,.24)}
- part(disc,brass,u+.49,2.575,.008,.144,.028);part(stem,glass,u+.49,2.83,.008,.161,.47);part(disc,glass,u+.49,3.07,.008,.121,.009)
+ part(disc,glass,u+.49,2.58,.008,.144,.036);part(tumbler,glass,u+.49,2.814,.008,1,1);part(lip,brass,u+.49,3.045,.008,1,1)
  }}
  for(let i=0;i<9;i++)for(let d of [0,-.12,.12])table(i*tau/9+d,i<2||i===8?1:i<=4?2:0)
  // Panoramic habitat projection outside the live grove
+ // Blend the projection into the sky before the source image runs out.
  const sky=new T.MeshBasicMaterial({side:T.BackSide,fog:false})
+ const zenith={value:new T.Color()},horizon={value:new T.Color()}
+ sky.onBeforeCompile=sh=>{
+ Object.assign(sh.uniforms,{zenith,horizon})
+ sh.fragmentShader='uniform vec3 zenith,horizon;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+ #include <map_fragment>
+ float altitude=(vMapUv.y-.5475)/2.095;
+ vec3 atm=mix(horizon,zenith,smoothstep(.09,.41,altitude));
+ diffuseColor.rgb=mix(diffuseColor.rgb,atm,smoothstep(.095,.213,altitude));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014,.026,.023),smoothstep(.15,.255,-altitude));
+ `)}
+ // Bronze radial conservatory glazing, concentric transoms and a central skylight
+ const rail=new T.CylinderGeometry(1,1,1,8,1,true)
+ const roof=(a,t)=>V(294*cos(a)*cos(t),103+80*sin(t),Z+294*sin(a)*cos(t))
+ const count=36
+ for(let j=0;j<count;j++){
+ let a=tau*j/count
+ for(let k=0;k<16;k++){
+ let t=.47+k*.99/16,n=.47+(k+1)*.99/16
+ beam(brass,roof(a,t),roof(a,n),.76,.76,rail)
+ if(j%3===0)beam(light,roof(a,t).add(V(0,-.73,0)),roof(a,n).add(V(0,-.73,0)),.155,.155,rail)
+ if(k===0)beam(brass,roof(a,t),roof(a+tau/count,t),.82,.82,rail);if(k%2===1)beam(brass,roof(a,n),roof(a+tau/count,n),k===15?.96:.29,k===15?.96:.29,rail)
+ }}
+ for(let r of [31,34,29])mesh(new T.TorusGeometry(r,r===31?.46:.17,8,96),r===31?brass:light,0,182,Z).rotation.x=PI/2
+ const glazing=new T.MeshBasicMaterial({transparent:true,opacity:.085,color:0x8eb9cf,side:T.BackSide,depthWrite:false})
+ mesh(new T.SphereGeometry(1,72,24,0,tau,0,PI/2),glazing,0,103,Z).scale.set(294,80,294)
+
  const panorama=mesh(new T.SphereGeometry(475,96,64),sky,0,H,Z)
  const env=scene.children.find(o=>o.isHemisphereLight)
  const skies=[0,1,2].map(i=>{let t=new T.TextureLoader().load('./vista'+i+'.webp');t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.set(2,2.095);t.offset.x=.5;t.offset.y=-.5;return t})
  function lighting(i,a){
+ zenith.value.set([0x4277a1,0x6a6380,0x020617][i]);horizon.value.set([0xfff5df,0xffac60,0x183656][i])
  sky.map=skies[i];sky.needsUpdate=true
  // Center the wrap on the featured table
  panorama.rotation.y=a+PI/2+(i===1?-.65:i===0?-.08:0)
