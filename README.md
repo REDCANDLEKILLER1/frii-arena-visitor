@@ -30,3 +30,7 @@ The model in river.mjs routes water through 40 reaches, a filter and a return ta
 ## Biosphere planning revision 25
 
 [Interactive study](https://redcandlekiller1.github.io/frii-arena-visitor/biosphere.html) supersedes the earlier lift placement and open shaft concept. The bridge glass should eventually show the garden and its central crossing. Bridge navigation and game code stay unchanged. The forest prototype still uses its old bend. Before building, check route widths, full shaft volumes, water depths and deck intersections in 3D. The original forward deck sheet remains for comparison. Run (cd src && node survey.mjs) to update sections.json. Columns are forward station then conservative half-widths at Y −40, −80, −120, −132, −140, −160 ft. Zero means no paired hit. The plan embeds a snapshot of those measurements.
+
+## Canopy Restaurant · playable preview
+
+[Take a seat](https://redcandlekiller1.github.io/frii-arena-visitor/canopy.html). Explore selects Waterfall, Sunset or Starlight. Stand, walk the perimeter and tap chairs or press E nearby. The restaurant is a separate revision of the grove scene. Dining height is 80 ft above the Grove. The balcony uses a 128 ft outside radius about (0,830). The ring layout, growth wells and overhead volume are provisional. Preserve the flight build pending lift and hull checks. Scenic projections switch by section. Distant surf, waterfall and stars are artwork. The local garden, tank and river are geometry. Verify device performance before integration.
