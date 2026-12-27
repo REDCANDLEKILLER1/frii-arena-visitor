@@ -6,9 +6,19 @@ The two previous public entry points are retired at the owner's request. Invitat
 
 The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `33ab9c8345396fa685fe4949ca3b4edcf841be7759b8fdcb825d31e09ca54a3f`.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `07da48615f36468beb0785c035ffed58727391410242faa5debddc2e4f5a9892`.
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
+
+## Meridian 33 · Horizon
+
+Main ship → Start with sound. The first 41 seconds follow Eclipse through the cloud layer, over the shoulder of the captain and down into the passenger cabin. The camera stays on the passenger as they stand. Lounge has the clearest view of the receding horizon. Visit the hostess or ride up to the pilot. The safety call at one minute leaves you free to explore. Have a seat starts a guided walk from either deck. Stop walk cancels before you sit down. Either forward Panorama seat unlocks the bank toward Meridian. Creative shortcuts remain available for testing.
+
+Use Sleep & save beside a suite bed or the penthouse bed. Reopen the invitation and select Main ship in the same browser to wake there. Call pod includes Replay arrival and Forget save. The room reference is local to the browser and origin. It grants no access to the encrypted build. Keep room ownership and invitations server-authoritative in future multiplayer builds.
+
+The bridge sightglass looks into a compact 3D version of Canopy that follows the observer. It draws a local garden without live visitor or pump synchronization. The captain can tap the systems strip or swipe between eight pages. Radar can range, cycle and track contacts or identify synchronized inbound craft. Power, guidance, comms and survey use the crew instrument state. Manual helm steers heading during assisted flight. Free translation remains future work.
+
+Maintenance checks include both phone orientations, a wait beyond a minute, boarding from both decks, landing, suite recovery and replay, bridge glass, touch controls, and a byte-for-byte rebuild after recovery. Keep the original ship and garden entry points closed.
 
 ## Meridian 32 · Eclipse arrival
 
