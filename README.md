@@ -1,4 +1,4 @@
-# FRII Meridian · Aurora Arrival
+# FRII Meridian · The Living Ship
 
 The two previous public entry points are retired at the owner's request. Invitations open a private destination chooser. Do not add redirects or publish invitation links, key material, restored sources or playable HTML in this repository. The ship and Canopy are packaged separately. Previously published revisions remain public in Git history.
 
@@ -6,9 +6,19 @@ The two previous public entry points are retired at the owner's request. Invitat
 
 The owner holds a bearer link. Losing the link loses access to this encrypted revision. Reopening the invitation unlocks a session. Back returns to destinations and a reload locks the page. The optional crew host remains a separate LAN workflow.
 
-Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `07da48615f36468beb0785c035ffed58727391410242faa5debddc2e4f5a9892`.
+Use Python 3 with cryptography installed. Run `python3 recovery.py ../private-work` locally and supply the invitation at the hidden prompt. This writes to a new directory outside the checkout. Keep the directory private. The script authenticates the three packages, restores the editable source, and copies the shared assets. In the **restored directory only**, rebuild the ship using `(cd src && python3 build.py)`, verify `node verify-river.mjs`, then serve locally on loopback. Preserve routes, the arrival voice, ticket flow and planetary credits. Ship HTML SHA-256 is `3e19bc7fb715b6d5e69476eeee4cdcd37f4a132c8b0c5f3fa9a710e0b87a6823`.
 
 A release stores gzip data encrypted with AES-256-GCM. Each package uses its own new 12-byte random IV followed by ciphertext and tag. Additional authenticated data is meridian28/ plus the package name. Only sealed files belong in passage. The source package is for recovery only. To revoke a shared invitation for future updates, mint a new key and reseal all packages. Never reuse IVs.
+
+## Meridian 34 · The Living Ship
+
+Both private destinations now open one build. Canopy starts at Waterfall Terrace and returns to the Observatory. The Canopy button on the ship, the map and crew directions guide you to a pod. Ride from the lobby, Observatory or bridge, walk the gallery, take the glass lift to the gardens and use Ship for the return. Explore provides direct viewpoints including Sky dock and Garden lift. Sit at a table, choose Table service, select a drink, confirm Serve and tap the glass to sip.
+
+Walk up to Mira or Lio in the lobby, Aster in the Observatory or Vale on the bridge and face them to ask for directions. Two maintenance drones inspect the drive cores. The low transfer vault has eight water columns, two inspection carts, a view into the conservatory and pressure indicators linked to the garden. The bridge glass and transfer tube share a lower-detail garden with the same water circuit and passing attendants. The full garden loads on entry. Distant window and lift trim get a softer resolve from command.
+
+These visitors are local simulations. The optional network host does not sync Canopy orders or visitors. This is a private creative preview and does not add account access or new multiplayer permissions. Check the tube sightlines, gallery ride, ordering and motion in both phone orientations on representative hardware.
+
+In restored source, canopy.html is the garden UI fragment for src/build.py. Both destinations use the rebuilt index.html. The canopy and source packages are for recovery. Restore point before this change is cf8eb6aba44d257bf9f7d3aeb4a5c431b84b1cc4. Keep the prior entrance files retired.
 
 ## Meridian 33 · Horizon
 

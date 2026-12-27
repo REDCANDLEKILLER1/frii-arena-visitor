@@ -35,8 +35,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#040811
 <h1>Meridian</h1>
 <p role="status" id="line">Checking your invitation…</p>
 <nav hidden aria-label="Choose a destination">
-<button id="garden"><b>Canopy</b><span>Footbridges, reef &amp; dining</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-<button id="ship"><b>Main ship</b><span>Eclipse Grand · Horizon 33</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<button id="garden"><b>Canopy</b><span>Garden &amp; table service · 34</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<button id="ship"><b>Main ship</b><span>The Living Ship · 34</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
 </nav>
 </main>
 <script>
@@ -65,14 +65,13 @@ function sky(){
 }
 sky();addEventListener('resize',sky)
 const encoder=new TextEncoder(),decoder=new TextDecoder()
-let key,frame,loading=false,generation=0,urls=[]
+let key,frame,loading=false,generation=0
 const locked='This preview requires the original private link.'
 function status(s){$('line').textContent=s}
 function back(){
  generation++;loading=false
  if(frame){frame.remove();frame=null}
- for(let value of urls)URL.revokeObjectURL(value)
- urls=[];panel.hidden=false
+ panel.hidden=false
  menu.hidden=!key;status(key?'Choose your destination.':locked)
 }
 function leave(){
@@ -83,49 +82,30 @@ addEventListener('popstate',back)
 addEventListener('pagehide',()=>{key=null;token='';back()})
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const read=async name=>{
- let response=await fetch('./passage/'+name+'.bin'+(name.startsWith('canopy-')?'?v=29':name.startsWith('ship-')?'?v=33':''),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error'})
+ let response=await fetch('./passage/'+name+'.bin'+(name.startsWith('ship-')?'?v=34':''),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error'})
  if(!response.ok)throw Error('Unavailable')
  return new Uint8Array(await response.arrayBuffer())
 }
 const open=(what,blob,k=key)=>crypto.subtle.decrypt({name:'AES-GCM',iv:blob.subarray(0,12),additionalData:encoder.encode('meridian28/'+what)},k,blob.subarray(12))
-function blob(data,type){
- const url=URL.createObjectURL(new Blob([data],{type}));urls.push(url);return url
-}
-function garden(source){
- const {html,scripts,assets}=JSON.parse(source),parts=new Map()
- for(const [n,v] of Object.entries(assets))parts.set(n,blob(bytes(v),'image/webp'))
- const assemble=name=>{
-   if(parts.has(name))return parts.get(name)
-   if(['src/three.mjs','river.mjs'].includes(name))return new URL(name,location.href).href
-   if(!Object.hasOwn(scripts,name))throw Error('Unknown scene module')
-   let script=scripts[name]
-    .replaceAll("new URL(name, import.meta.url).href",JSON.stringify(Object.fromEntries(parts))+'[name]')
-    .replaceAll("'./loam.webp'","'"+parts.get('loam.webp')+"'")
-    .replace(/from '\.\/([^'?]+)(?:\?[^']+)?'/g,(_,path)=>"from '"+assemble(path)+"'")
-   const url=blob(script,'text/javascript');parts.set(name,url);return url
- }
- return html.replace(/\.\/dining\.js\?v=\d+/,assemble('dining.js')).replace('<a href="./">Ship</a>','<button id="switch">Ship</button>')
-}
-async function go(what){
+async function go(destination){
+ const what='ship',direct=destination==='canopy'
  if(!key||loading)return
  const ticket=++generation
- loading=true;menu.hidden=true;status(what==='ship'?'Preparing the ship…':'Opening Canopy…')
+ loading=true;menu.hidden=true;status(direct?'Opening Canopy…':'Preparing the ship…')
  try{
-   const pieces=Array.from({length:what==='ship'?17:2},(_,n)=>what+'-'+String(n).padStart(2,'0'))
+   const pieces=Array.from({length:18},(_,n)=>what+'-'+String(n).padStart(2,'0'))
    const packed=new Uint8Array(await new Blob(await Promise.all(pieces.map(read))).arrayBuffer())
    if(ticket!==generation)return
    const payload=await open(what,packed)
    const text=await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
    if(ticket!==generation)return
-   const doc=what==='ship'?text:garden(text)
+   const doc=direct?text.replace('<html lang="en">','<html lang="en" data-canopy34="direct">'):text
    const f=document.createElement('iframe')
-   f.title=what==='ship'?'Meridian':'Canopy'
+   f.title=direct?'Canopy':'Meridian'
    f.setAttribute('allow','fullscreen; autoplay');f.allowFullscreen=true
    f.addEventListener('load',()=>{
      if(frame!==f)return
      const root=f.contentDocument
-     const switcher=root.getElementById('switch')
-     if(switcher)switcher.onclick=()=>{back();go('ship')}
      const route=root.getElementById('audio14')?.querySelector('.bar14')
      if(route){
        const goHome=root.createElement('button');goHome.textContent='Destinations';goHome.onclick=leave;route.insertBefore(goHome,route.lastElementChild)
